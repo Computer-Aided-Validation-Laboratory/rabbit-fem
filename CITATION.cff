@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: If you use this software, please cite the archived version used in your research.
+title: 'Rabbit FEM: A portable finite element simulation framework for Python'
+type: software
+authors:
+- family-names: Fletcher
+  given-names: Lloyd
+  affiliation: United Kingdom Atomic Energy Authority
+abstract: Rabbit FEM is an open source, portable distribution of the MOOSE finite element framework, designed
+  to simplify access to multiphysics simulations through the Python ecosystem. Rabbit provides precompiled
+  finite element simulation executables, a command line interface and packaged simulation datasets. It
+  supports thermal, mechanical and contact simulations, with serial and parallel execution options. Rabbit
+  is designed to facilitate reproducible computational engineering workflows, simulation driven experimental
+  design, uncertainty quantification and simulation validation.
+license: LGPL-2.1-only
+repository-code: https://github.com/Computer-Aided-Validation-Laboratory/rabbit-fem
+keywords:
+- finite element method
+- multiphysics simulation
+- thermomechanical simulation
+- computational mechanics
+- MOOSE
+- scientific computing
+- reproducible research
+- experimental design
+- computer aided validation
+- Python
