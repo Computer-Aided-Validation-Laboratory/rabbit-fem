@@ -535,3 +535,80 @@ def test_run_tests_sets_ucx_tls_for_mpich(
     run_tests(tmp_path)
     assert captured_env.get("UCX_TLS") == "tcp,self,sm"
 
+
+def test_linux_toolchain_prefers_gcc_in_manylinux(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Inside manylinux containers, prefer gcc/g++ (libstdc++_nonshared)."""
+    import shutil
+
+    monkeypatch.setenv("AUDITWHEEL_PLAT", "manylinux_2_28_x86_64")
+    monkeypatch.delenv("RABBIT_CC", raising=False)
+    monkeypatch.delenv("RABBIT_CXX", raising=False)
+
+    def fake_which(name: str) -> str | None:
+        if name in ("gcc", "g++"):
+            return f"/opt/rh/gcc-toolset-14/root/usr/bin/{name}"
+        return f"/usr/bin/{name}"
+
+    monkeypatch.setattr(shutil, "which", fake_which)
+    zigcc, zigcxx = linux_mod.setup_linux_toolchain(tmp_path)
+    assert "/opt/rh/gcc-toolset-14/root/usr/bin/gcc" in zigcc.read_text()
+    assert "/opt/rh/gcc-toolset-14/root/usr/bin/g++" in zigcxx.read_text()
+
+
+def test_resolve_linux_platform_tag_enforces_glibc_and_glibcxx(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Explicit manylinux tag fails if ELF symbols exceed GLIBC/GLIBCXX."""
+    from build import common as common_mod
+
+    monkeypatch.setenv("RABBIT_MANYLINUX_TAG", "manylinux_2_28_x86_64")
+    monkeypatch.setenv("RABBIT_MAX_GLIBCXX", "3.4.25")
+
+    monkeypatch.setattr(
+        common_mod,
+        "detect_elf_max_symbol_versions",
+        lambda _paths: {"GLIBC": (2, 28), "GLIBCXX": (3, 4, 25)},
+    )
+    assert (
+        common_mod.resolve_linux_platform_tag(tmp_path)
+        == "manylinux_2_28_x86_64"
+    )
+
+    monkeypatch.setattr(
+        common_mod,
+        "detect_elf_max_symbol_versions",
+        lambda _paths: {"GLIBC": (2, 38), "GLIBCXX": (3, 4, 25)},
+    )
+    with pytest.raises(RuntimeError, match="GLIBC_2.38"):
+        common_mod.resolve_linux_platform_tag(tmp_path)
+
+    monkeypatch.setattr(
+        common_mod,
+        "detect_elf_max_symbol_versions",
+        lambda _paths: {"GLIBC": (2, 28), "GLIBCXX": (3, 4, 32)},
+    )
+    with pytest.raises(RuntimeError, match="GLIBCXX_3.4.32"):
+        common_mod.resolve_linux_platform_tag(tmp_path)
+
+
+def test_resolve_linux_platform_tag_auto_detects_local_glibc(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Without an explicit tag, derive the tag from actual ELF GLIBC."""
+    from build import common as common_mod
+
+    monkeypatch.delenv("RABBIT_MANYLINUX_TAG", raising=False)
+    monkeypatch.delenv("AUDITWHEEL_PLAT", raising=False)
+    monkeypatch.setattr(
+        common_mod,
+        "detect_elf_max_symbol_versions",
+        lambda _paths: {"GLIBC": (2, 38)},
+    )
+    assert (
+        common_mod.resolve_linux_platform_tag(tmp_path)
+        == "manylinux_2_38_x86_64"
+    )
+
+
