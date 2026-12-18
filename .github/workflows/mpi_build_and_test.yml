@@ -44,7 +44,6 @@ jobs:
             flex \
             bison \
             mesa-libGLU \
-            python3-devel \
             zlib-devel
           echo "/usr/lib64/openmpi/bin" >> "$GITHUB_PATH"
           echo "LD_LIBRARY_PATH=/usr/lib64/openmpi/lib:${LD_LIBRARY_PATH:-}" >> "$GITHUB_ENV"
@@ -60,6 +59,7 @@ jobs:
           uv python install 3.13
           uv venv .venv
           echo "$GITHUB_WORKSPACE/.venv/bin" >> $GITHUB_PATH
+          echo "/opt/python/cp313-cp313/bin" >> $GITHUB_PATH
 
       - name: "MPI: Install Python build tools"
         run: |

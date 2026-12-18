@@ -35,7 +35,6 @@ jobs:
             libtirpc-devel \
             m4 \
             mesa-libGLU \
-            python3-devel \
             zlib-devel
 
       - name: "Linux: Set up uv"
@@ -49,6 +48,9 @@ jobs:
           uv python install 3.13
           uv venv .venv
           echo "$GITHUB_WORKSPACE/.venv/bin" >> $GITHUB_PATH
+          # manylinux_2_28 ships Python 3.13 headers & python3-config here
+          # (system /usr/bin/python3 on AlmaLinux 8 is 3.6, too old for hit/Cython).
+          echo "/opt/python/cp313-cp313/bin" >> $GITHUB_PATH
 
       - name: "Linux: Install Python build tools"
         run: |
