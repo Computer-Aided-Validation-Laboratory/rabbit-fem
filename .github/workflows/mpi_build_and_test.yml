@@ -44,6 +44,9 @@ jobs:
             flex \
             bison \
             mesa-libGLU \
+            libXcursor \
+            libXft \
+            libXinerama \
             zlib-devel
           echo "/usr/lib64/openmpi/bin" >> "$GITHUB_PATH"
           echo "LD_LIBRARY_PATH=/usr/lib64/openmpi/lib:${LD_LIBRARY_PATH:-}" >> "$GITHUB_ENV"

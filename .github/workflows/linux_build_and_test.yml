@@ -35,6 +35,9 @@ jobs:
             libtirpc-devel \
             m4 \
             mesa-libGLU \
+            libXcursor \
+            libXft \
+            libXinerama \
             zlib-devel
 
       - name: "Linux: Set up uv"
