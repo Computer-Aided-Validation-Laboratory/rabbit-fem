@@ -529,8 +529,6 @@ def find_needed_libraries(
         "libz.so",
         "libtirpc.so",
         "libgfortran.so",
-        "libquadmath.so",
-        "libgomp.so",
         "liblzma.so",
         "libsz.so",
         "libX11.so",
@@ -637,6 +635,10 @@ _SYSTEM_OPENMP_PATTERNS = (
     "/usr/lib/llvm-*/lib/libomp.so*",
     "/opt/rocm-*/lib/llvm/lib/libomp.so*",
     "/opt/rocm-*/lib/llvm/lib-debug/libomp.so*",
+    "/usr/lib64/libgomp.so*",
+    "/usr/lib/x86_64-linux-gnu/libgomp.so*",
+    "/usr/lib64/libquadmath.so*",
+    "/usr/lib/x86_64-linux-gnu/libquadmath.so*",
 )
 
 # Homebrew runtime libraries. The macOS linker records absolute build
