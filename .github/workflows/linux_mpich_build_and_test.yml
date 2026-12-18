@@ -47,6 +47,7 @@ jobs:
             flex \
             bison \
             mesa-libGLU \
+            python3-devel \
             zlib-devel
           # AlmaLinux 8's mpich-devel bakes GCC 8's redhat-annobin-cc1 spec
           # into its wrapper scripts; gcc-toolset-14 does not ship annobin.so.

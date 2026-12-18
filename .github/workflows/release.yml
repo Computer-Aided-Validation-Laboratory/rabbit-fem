@@ -39,6 +39,7 @@ jobs:
             libtirpc-devel \
             m4 \
             mesa-libGLU \
+            python3-devel \
             zlib-devel
 
       - name: "Linux: Set up uv"
@@ -166,6 +167,7 @@ jobs:
             flex \
             bison \
             mesa-libGLU \
+            python3-devel \
             zlib-devel
           echo "/usr/lib64/openmpi/bin" >> "$GITHUB_PATH"
           echo "LD_LIBRARY_PATH=/usr/lib64/openmpi/lib:${LD_LIBRARY_PATH:-}" >> "$GITHUB_ENV"
@@ -294,6 +296,7 @@ jobs:
             flex \
             bison \
             mesa-libGLU \
+            python3-devel \
             zlib-devel
           # AlmaLinux 8's mpich-devel bakes GCC 8's redhat-annobin-cc1 spec
           # into its wrapper scripts; gcc-toolset-14 does not ship annobin.so.

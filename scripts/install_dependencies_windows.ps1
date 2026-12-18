@@ -1,4 +1,4 @@
-# ------------------------------------------------------------------------------
+﻿# ------------------------------------------------------------------------------
 # Rabbit: A lightweight MOOSE distribution for thermo-mechanical simulation
 #
 # Windows Build and Dependency Automation Script
@@ -110,7 +110,24 @@ if ($IsMpi) {
     if (-not (Test-Path $MsMpiHeader) -or -not (Test-Path $MsMpiLib)) {
         Write-Host "[*] Installing system MS-MPI for MinGW (mingw-w64-x86_64-msmpi) into $MsysRoot..." -ForegroundColor Yellow
         & (Join-Path $MsysRoot "usr\bin\pacman.exe") -Sy --needed --noconfirm mingw-w64-x86_64-msmpi
-        if ($LASTEXITCODE -ne 0) { throw "Failed to install mingw-w64-x86_64-msmpi into $MsysRoot (pacman exit $LASTEXITCODE)." }
+        if ($LASTEXITCODE -ne 0) {
+            # MSYS2 removed mingw-w64-x86_64-msmpi; fall back to the
+            # official MS-MPI SDK (installed by mpi4py/setup-mpi in CI).
+            $SdkInc = $env:MSMPI_INC
+            $SdkLib = $env:MSMPI_LIB64
+            if ($SdkInc -and $SdkLib -and (Test-Path (Join-Path $SdkInc "mpi.h")) -and (Test-Path (Join-Path $SdkLib "msmpi.lib"))) {
+                Write-Host "[*] pacman package unavailable; staging MS-MPI SDK from $SdkInc and $SdkLib..." -ForegroundColor Yellow
+                New-Item -ItemType Directory -Force (Split-Path $MsMpiHeader) | Out-Null
+                New-Item -ItemType Directory -Force (Split-Path $MsMpiLib) | Out-Null
+                Copy-Item -Force (Join-Path $SdkInc "mpi.h") $MsMpiHeader
+                if (Test-Path (Join-Path $SdkInc "mpio.h")) {
+                    Copy-Item -Force (Join-Path $SdkInc "mpio.h") (Join-Path (Split-Path $MsMpiHeader) "mpio.h")
+                }
+                Copy-Item -Force (Join-Path $SdkLib "msmpi.lib") $MsMpiLib
+            } else {
+                throw "Failed to install mingw-w64-x86_64-msmpi into $MsysRoot (pacman exit $LASTEXITCODE) and MSMPI_INC/MSMPI_LIB64 SDK fallback was not found."
+            }
+        }
     }
     if (-not (Test-Path $MsMpiHeader) -or -not (Test-Path $MsMpiLib)) {
         throw "Windows MPI build requires system MS-MPI for MinGW (MSYS2 package mingw-w64-x86_64-msmpi provides $MsMpiHeader and $MsMpiLib). Install it and retry."

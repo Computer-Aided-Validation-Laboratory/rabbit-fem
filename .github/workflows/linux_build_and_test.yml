@@ -35,6 +35,7 @@ jobs:
             libtirpc-devel \
             m4 \
             mesa-libGLU \
+            python3-devel \
             zlib-devel
 
       - name: "Linux: Set up uv"
