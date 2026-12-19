@@ -455,6 +455,31 @@ def mpi_exec() -> str:
     return "mpiexec"
 
 
+def _default_build_jobs() -> int:
+    """Return parallel make job count bounded by CPU count and system RAM.
+
+    MOOSE unity C++ translation units with GCC 14 + -O3 + MFEM/PETSc
+    headers can peak at ~4-5 GiB per compiler process. Respects an
+    explicit ``MOOSE_JOBS`` override; otherwise caps concurrency to
+    roughly one job per 6 GiB of physical RAM so 16 GiB machines
+    (including GitHub-hosted Linux runners) default to ``-j2`` instead
+    of OOM-killing the build.
+    """
+    explicit = os.environ.get("MOOSE_JOBS", "").strip()
+    if explicit:
+        return max(1, int(explicit))
+    cpus = os.cpu_count() or 4
+    try:
+        pages = os.sysconf("SC_PHYS_PAGES")
+        page_size = os.sysconf("SC_PAGE_SIZE")
+        if pages > 0 and page_size > 0:
+            ram_gib = (pages * page_size) / (1024 ** 3)
+            return min(cpus, max(1, int(ram_gib // 6)))
+    except (AttributeError, ValueError, OSError):
+        pass
+    return cpus
+
+
 def build_rabbit_binary(
     repo_dir: Path,
     moose_dir: Path,
@@ -483,7 +508,7 @@ def build_rabbit_binary(
         env["CC"] = str(zigcc_path)
         env["CXX"] = str(zigcxx_path)
 
-    jobs = os.environ.get("MOOSE_JOBS", str(os.cpu_count() or 4))
+    jobs = _default_build_jobs()
     cmd = ["make", f"-j{jobs}"]
 
     print(f"Building RabbitApp with MOOSE_DIR={moose_dir} ({jobs} jobs)...")

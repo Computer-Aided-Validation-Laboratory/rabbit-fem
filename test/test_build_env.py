@@ -612,3 +612,23 @@ def test_resolve_linux_platform_tag_auto_detects_local_glibc(
     )
 
 
+def test_default_build_jobs_caps_by_ram_and_respects_override(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Default make jobs cap by RAM (16 GiB -> 2) unless MOOSE_JOBS is set."""
+    from build import common as common_mod
+
+    monkeypatch.delenv("MOOSE_JOBS", raising=False)
+    monkeypatch.setattr(common_mod.os, "cpu_count", lambda: 4)
+    monkeypatch.setattr(
+        common_mod.os,
+        "sysconf",
+        lambda name: 4096 if name == "SC_PAGE_SIZE" else 16 * 262144,
+    )
+    assert common_mod._default_build_jobs() == 2
+
+    monkeypatch.setenv("MOOSE_JOBS", "6")
+    assert common_mod._default_build_jobs() == 6
+
+
+

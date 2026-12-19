@@ -1,5 +1,14 @@
 # OpenCode CI Fixes Log
 
+## 2026-12-19 — Linux MPICH OOM kill (`exit code 137`) during MOOSE unity compile
+
+- **Root cause**: In CI run `50454477812` (`MPICH/MFEM, Linux: Build Wheel and Test`), all 6 dependency caches built and saved cleanly, but `MPICH: Build Rabbit, stage artifacts, and build wheel` was killed with `exit code 137` (`The runner has received a shutdown signal`) while compiling MOOSE's 4 largest unity files concurrently (`meshgenerators_Unity.C`, `userobjects_Unity.C`, `outputs_Unity.C`, `utils_Unity.C`). `scripts/build/common.py:build_rabbit_binary()` defaulted `make -j` to `os.cpu_count()` (`4` on `ubuntu-24.04`), and 4 concurrent GCC 14 `-O3` unity compiles with MFEM/PETSc/libMesh headers exceeded the runner's 16 GiB RAM.
+- **Why the fix addresses the root cause**: Added `_default_build_jobs()` in `scripts/build/common.py` and used it in `build_rabbit_binary()`. When `MOOSE_JOBS` is not explicitly set, it caps default parallelism to `min(cpu_count, max(1, int(ram_gib // 6)))` using POSIX `os.sysconf`, so 16 GiB machines (including GitHub-hosted Linux runners) default to `-j2` while larger machines still scale with RAM and CPU count. Explicit `MOOSE_JOBS` overrides continue to work unchanged.
+- **Platform-specific considerations**: Uses `os.sysconf("SC_PHYS_PAGES")` / `os.sysconf("SC_PAGE_SIZE")` with a fallback to `os.cpu_count()` on platforms without `sysconf` (e.g. Windows).
+- **Files changed**: `scripts/build/common.py`, `test/test_build_env.py`, `dev/log_opencode_fixes.md`.
+- **How the fix can be verified**: Added `test_default_build_jobs_caps_by_ram_and_respects_override` in `test/test_build_env.py`; `uv run pytest test/test_build_env.py` passes.
+- **Remaining uncertainty**: None.
+
 ## 2026-12-19 — Linux MPICH cold build disk exhaustion (`runner lost communication`)
 
 - **Root cause**: In CI run `50385864671` (`MPICH/MFEM, Linux: Build Wheel and Test`), PETSc, libMesh, Conduit, WASP, and MFEM all missed cache and built from scratch in a single container job. None of the Linux dependency build helpers in `scripts/build/linux.py` removed their intermediate build trees (`moose/petsc/arch-moose/externalpackages`, `moose/petsc/arch-moose/obj`, `moose/libmesh/build`, `moose/framework/contrib/conduit/build`, `moose/framework/contrib/wasp/build`, `moose/framework/contrib/mfem/build-opt`) after installing. Leaving ~2.7+ GB of intermediate build objects on disk (plus bloating the PETSc cache archive by ~2.2 GB) exhausted the GitHub-hosted runner's root disk ~3.5 minutes into `MPICH: Build Rabbit, stage artifacts, and build wheel`, causing the runner agent to crash (`The hosted runner lost communication with the server`). By contrast, the OpenMPI Linux run (`50385864676`) hit all dependency caches so none of those intermediate directories were present.
