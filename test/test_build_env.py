@@ -48,21 +48,21 @@ def test_linux_mpi_uses_mpi_wrappers(
 def test_linux_mpich_uses_suffixed_wrappers(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """MPICH builds select explicit .mpich wrappers (alternatives-proof)."""
-    from build.common import mpi_fortran_wrapper, mpi_impl
+    """MPICH builds select explicit MPICH wrappers (alternatives-proof)."""
+    from build.common import _mpich_tool, mpi_fortran_wrapper, mpi_impl
 
     monkeypatch.setenv("RABBIT_MPI", "1")
     monkeypatch.setenv("RABBIT_MPI_IMPL", "mpich")
     assert mpi_impl() == "mpich"
     zigcc, zigcxx = _fake_wrappers(tmp_path)
     env = linux_mod.get_linux_tool_env(zigcc, zigcxx)
-    assert env["CC"] == "mpicc.mpich"
-    assert env["CXX"] == "mpicxx.mpich"
+    assert env["CC"] == _mpich_tool("mpicc")
+    assert env["CXX"] == _mpich_tool("mpicxx")
     assert env["MPICH_CC"] == str(zigcc)
     assert env["MPICH_CXX"] == str(zigcxx)
     assert "OMPI_CC" not in env
     assert "OMPI_CXX" not in env
-    assert mpi_fortran_wrapper() == "mpif90.mpich"
+    assert mpi_fortran_wrapper() == _mpich_tool("mpif90")
 
 
 def test_linux_mpich_defaults_ucx_without_infiniband(
@@ -504,14 +504,16 @@ def test_linux_mpi_pins_mpi_compilers_for_petsc(
 def test_linux_mpich_pins_suffixed_compilers_for_petsc(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """The MPICH variant pins the explicit .mpich wrappers."""
+    """The MPICH variant pins the explicit MPICH wrappers."""
+    from build.common import _mpich_tool
+
     monkeypatch.setenv("RABBIT_MPI", "1")
     monkeypatch.setenv("RABBIT_MPI_IMPL", "mpich")
     cmd = _record_petsc_command(tmp_path, monkeypatch)
-    assert "--with-cc=mpicc.mpich" in cmd
-    assert "--with-cxx=mpicxx.mpich" in cmd
-    assert "--with-fc=mpif90.mpich" in cmd
-    assert "--with-mpiexec=mpiexec.mpich" in cmd
+    assert f"--with-cc={_mpich_tool('mpicc')}" in cmd
+    assert f"--with-cxx={_mpich_tool('mpicxx')}" in cmd
+    assert f"--with-fc={_mpich_tool('mpif90')}" in cmd
+    assert f"--with-mpiexec={_mpich_tool('mpiexec')}" in cmd
 
 
 def test_run_tests_sets_ucx_tls_for_mpich(
@@ -624,6 +626,7 @@ def test_default_build_jobs_caps_by_ram_and_respects_override(
         common_mod.os,
         "sysconf",
         lambda name: 4096 if name == "SC_PAGE_SIZE" else 16 * 262144,
+        raising=False,
     )
     assert common_mod._default_build_jobs() == 2
 
