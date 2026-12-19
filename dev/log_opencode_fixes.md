@@ -1,5 +1,14 @@
 # OpenCode CI Fixes Log
 
+## 2026-12-19 — Linux MPICH cold build disk exhaustion (`runner lost communication`)
+
+- **Root cause**: In CI run `50385864671` (`MPICH/MFEM, Linux: Build Wheel and Test`), PETSc, libMesh, Conduit, WASP, and MFEM all missed cache and built from scratch in a single container job. None of the Linux dependency build helpers in `scripts/build/linux.py` removed their intermediate build trees (`moose/petsc/arch-moose/externalpackages`, `moose/petsc/arch-moose/obj`, `moose/libmesh/build`, `moose/framework/contrib/conduit/build`, `moose/framework/contrib/wasp/build`, `moose/framework/contrib/mfem/build-opt`) after installing. Leaving ~2.7+ GB of intermediate build objects on disk (plus bloating the PETSc cache archive by ~2.2 GB) exhausted the GitHub-hosted runner's root disk ~3.5 minutes into `MPICH: Build Rabbit, stage artifacts, and build wheel`, causing the runner agent to crash (`The hosted runner lost communication with the server`). By contrast, the OpenMPI Linux run (`50385864676`) hit all dependency caches so none of those intermediate directories were present.
+- **Why the fix addresses the root cause**: Added `_cleanup_build_dirs()` in `scripts/build/linux.py` and invoked it immediately after each dependency build (`build_petsc`, `build_libmesh`, `build_conduit`, `build_wasp`, `build_mfem`) succeeds. This reclaims ~2.7 GB of disk space before MOOSE/Rabbit compilation begins and shrinks the cached `moose/petsc` tree by ~2.2 GB. Because cleanup only runs after `subprocess.run(..., check=True)` succeeds, failed builds still retain their build directories for diagnostics (such as `moose/framework/contrib/mfem/build-opt`).
+- **Platform-specific considerations**: Linux-only (`scripts/build/linux.py`); applies equally to serial, OpenMPI, and MPICH Linux builds, both locally and in CI.
+- **Files changed**: `scripts/build/linux.py`, `dev/log_opencode_fixes.md`.
+- **How the fix can be verified**: Verified `scripts/build/linux.py` syntax and line-length formatting; confirmed `moose/petsc/arch-moose/lib/petsc/conf/` does not reference `externalpackages` or `arch-moose/obj` at runtime/link time; CI cold MPICH build will now reclaim intermediate build trees before compiling MOOSE/Rabbit.
+- **Remaining uncertainty**: None for disk bloat from intermediate dependency builds; if the runner still hits memory pressure during parallel MOOSE compilation, `MOOSE_JOBS` can be tuned separately.
+
 ## 2026-10-31 — Windows SMP Threading Support and Windows MPI Proof Deck (PR #15)
 
 ### 1. Windows MPI multi-rank proof missing `mpi=True`

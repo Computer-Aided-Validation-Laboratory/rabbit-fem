@@ -337,6 +337,21 @@ def get_linux_tool_env(
     return tool_env
 
 
+def _cleanup_build_dirs(paths: list[Path]) -> None:
+    """Remove intermediate build directories after a successful install.
+
+    On constrained disks (e.g. cold CI builds that compile PETSc,
+    libMesh, Conduit, WASP, MFEM, and MOOSE in one pass), leaving
+    multi-gigabyte build trees behind exhausts root disk space and
+    bloats dependency caches. Only called after a build succeeds, so
+    failed builds retain their build tree for diagnostics.
+    """
+    for path in paths:
+        if path.is_dir():
+            print(f"--> Cleaning intermediate build dir: {path}")
+            shutil.rmtree(path)
+
+
 def build_petsc(
     repo_dir: Path,
     moose_dir: Path,
@@ -388,6 +403,12 @@ def build_petsc(
             _build_petsc_serial(
                 moose_dir, zigcc_path, zigcxx_path, petsc_env
             )
+        _cleanup_build_dirs(
+            [
+                moose_dir / "petsc" / "arch-moose" / "externalpackages",
+                moose_dir / "petsc" / "arch-moose" / "obj",
+            ]
+        )
     else:
         print("[OK] PETSc already built.")
 
@@ -484,6 +505,7 @@ def build_libmesh(
             env=libmesh_env,
             check=True,
         )
+        _cleanup_build_dirs([moose_dir / "libmesh" / "build"])
     else:
         print("[OK] libMesh already built.")
 
@@ -506,6 +528,9 @@ def build_wasp(
             cwd=str(moose_dir),
             env=tool_env,
             check=True,
+        )
+        _cleanup_build_dirs(
+            [moose_dir / "framework" / "contrib" / "wasp" / "build"]
         )
     else:
         print("[OK] WASP parser already built.")
@@ -531,6 +556,9 @@ def build_conduit(
             cwd=str(moose_dir),
             env=tool_env,
             check=True,
+        )
+        _cleanup_build_dirs(
+            [moose_dir / "framework" / "contrib" / "conduit" / "build"]
         )
     else:
         print("[OK] Conduit already built.")
@@ -578,6 +606,9 @@ def build_mfem(
         cwd=str(moose_dir),
         env=tool_env,
         check=True,
+    )
+    _cleanup_build_dirs(
+        [moose_dir / "framework" / "contrib" / "mfem" / "build-opt"]
     )
 
 
