@@ -547,6 +547,8 @@ def find_needed_libraries(
         # MPICH runtime stays external like OpenMPI above (the wheel
         # links the system MPI ecosystem; smoke installs libmpich12).
         "libmpich",
+        "libmpifort.so",
+        "libmpicxx.so",
         "libopen-pal.so",
         "libopen-rte.so",
         "libhwloc.so",

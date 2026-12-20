@@ -1,5 +1,14 @@
 # OpenCode CI Fixes Log
 
+## 2026-12-20 — Linux MPICH smoke test `undefined symbol: MPIX_Delete_error_code` in bundled `libmpifort.so.12`
+
+- **Root cause**: In CI run `50535533137` (`MPICH/MFEM, Linux: Build Wheel and Test`), the build and test suite passed, but the clean-machine Ubuntu 24.04 smoke test failed with `symbol lookup error: .../rabbit/lib/libmpifort.so.12: undefined symbol: MPIX_Delete_error_code`. In `scripts/build/common.py:find_needed_libraries()`, `system_prefixes` excluded `libmpi.so`, `libmpi_`, and `libmpich` so the wheel links the host MPI runtime, but omitted MPICH's Fortran/C++ runtime sonames (`libmpifort.so`, `libmpicxx.so`). As a result, AlmaLinux 8's older MPICH 3.x `libmpifort.so.12` was bundled into `rabbit/lib/` and loaded against Ubuntu 24.04's MPICH 4.2.0 `libmpi.so.12`.
+- **Why the fix addresses the root cause**: Added `"libmpifort.so"` and `"libmpicxx.so"` to `system_prefixes` in `scripts/build/common.py` so all MPICH runtime libraries remain external and resolve consistently from the host MPI installation.
+- **Platform-specific considerations**: Linux ELF bundling (`find_needed_libraries()`).
+- **Files changed**: `scripts/build/common.py`, `dev/log_opencode_fixes.md`.
+- **How the fix can be verified**: `uv run pytest test/test_build_env.py` passes; CI MPICH clean-machine smoke test on Ubuntu 24.04 will load host `libmpifort.so.12` matching host `libmpi.so.12`.
+- **Remaining uncertainty**: None.
+
 ## 2026-12-19 — Linux MPICH OOM kill (`exit code 137`) during MOOSE unity compile
 
 - **Root cause**: In CI run `50454477812` (`MPICH/MFEM, Linux: Build Wheel and Test`), all 6 dependency caches built and saved cleanly, but `MPICH: Build Rabbit, stage artifacts, and build wheel` was killed with `exit code 137` (`The runner has received a shutdown signal`) while compiling MOOSE's 4 largest unity files concurrently (`meshgenerators_Unity.C`, `userobjects_Unity.C`, `outputs_Unity.C`, `utils_Unity.C`). `scripts/build/common.py:build_rabbit_binary()` defaulted `make -j` to `os.cpu_count()` (`4` on `ubuntu-24.04`), and 4 concurrent GCC 14 `-O3` unity compiles with MFEM/PETSc/libMesh headers exceeded the runner's 16 GiB RAM.
