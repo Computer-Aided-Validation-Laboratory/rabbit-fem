@@ -1,0 +1,1901 @@
+{
+  "moose_commit": "73c6aa53af67b8046f7ace5fd1c96846d5d6641d",
+  "modules": [
+    "contact",
+    "heat_transfer",
+    "solid_mechanics",
+    "mfem"
+  ],
+  "count": 128,
+  "tests": [
+    {
+      "id": "contact/cohesive_zone_model::compression_shear_toggle_true",
+      "module": "contact",
+      "rel_dir": "contact/cohesive_zone_model",
+      "input": "compression_shear_toggle.i",
+      "cli_args": [],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "compression_shear_toggle_out.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "contact/cohesive_zone_model::czm_contact",
+      "module": "contact",
+      "rel_dir": "contact/cohesive_zone_model",
+      "input": "bilinear_mixed_mortar_only_czm.i",
+      "cli_args": [
+        "UserObjects/czm_uo/penalty=1e6",
+        "UserObjects/czm_uo/penalty_friction=0.0",
+        "Outputs/file_base=bilinear_mixed_mortar_only_czm_contact_out"
+      ],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "bilinear_mixed_mortar_only_czm_contact_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-06,
+      "mpi_only": false
+    },
+    {
+      "id": "contact/cohesive_zone_model::mortar_czm_analysis",
+      "module": "contact",
+      "rel_dir": "contact/cohesive_zone_model",
+      "input": "mortar_czm_analysis.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "mortar_czm_analysis_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "contact/cohesive_zone_model::robustness_pure_shear_limit",
+      "module": "contact",
+      "rel_dir": "contact/cohesive_zone_model",
+      "input": "robustness_pure_shear_limit.i",
+      "cli_args": [],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "robustness_pure_shear_limit_out.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "contact/cohesive_zone_model::traction_curve_modeI",
+      "module": "contact",
+      "rel_dir": "contact/cohesive_zone_model",
+      "input": "traction_curve_modeI.i",
+      "cli_args": [],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "traction_curve_modeI_out.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "contact/cohesive_zone_model::traction_curve_modeIII_3d",
+      "module": "contact",
+      "rel_dir": "contact/cohesive_zone_model",
+      "input": "traction_curve_modeIII_3d.i",
+      "cli_args": [],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "traction_curve_modeIII_3d_out.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "contact/mortar_tm/2d/frictionless_first::finite_rr_full",
+      "module": "contact",
+      "rel_dir": "contact/mortar_tm/2d/frictionless_first",
+      "input": "finite_rr.i",
+      "cli_args": [
+        "Contact/frictionless/extra_vector_tags=ref",
+        "name=finite_rr_full",
+        "Executioner/num_steps=10"
+      ],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "finite_rr_full.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "contact/multiple_contact_pairs::continuous_sidesets",
+      "module": "contact",
+      "rel_dir": "contact/multiple_contact_pairs",
+      "input": "continuous_sidesets.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "continuous_sidesets_out.e"
+      ],
+      "rtol": 0.0001,
+      "atol": 0.0001,
+      "mpi_only": false
+    },
+    {
+      "id": "contact/multiple_contact_pairs::three_hexagons_coarse",
+      "module": "contact",
+      "rel_dir": "contact/multiple_contact_pairs",
+      "input": "three_hexagons_coarse.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "three_hexagons_coarse_out.e"
+      ],
+      "rtol": 0.0001,
+      "atol": 0.0001,
+      "mpi_only": false
+    },
+    {
+      "id": "contact/multiple_contact_pairs::three_hexagons_coarse_various_actions",
+      "module": "contact",
+      "rel_dir": "contact/multiple_contact_pairs",
+      "input": "three_hexagons_coarse_various_actions.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "three_hexagons_coarse_various_actions_out.e"
+      ],
+      "rtol": 0.0001,
+      "atol": 0.0001,
+      "mpi_only": false
+    },
+    {
+      "id": "contact/simple_contact::simple_contact_test2",
+      "module": "contact",
+      "rel_dir": "contact/simple_contact",
+      "input": "simple_contact_test2.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "simple_contact_test2_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "contact/verification/patch_tests/automatic_patch_update::sliding_blocks",
+      "module": "contact",
+      "rel_dir": "contact/verification/patch_tests/automatic_patch_update",
+      "input": "sliding_update.i",
+      "cli_args": [
+        "Mesh/patch_update_strategy=iteration",
+        "Outputs/file_base=sliding_blocks_iteration"
+      ],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "sliding_blocks_iteration.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-07,
+      "mpi_only": false
+    },
+    {
+      "id": "heat_transfer/directional_flux_bc::hex27",
+      "module": "heat_transfer",
+      "rel_dir": "heat_transfer/directional_flux_bc",
+      "input": "3d_elem.i",
+      "cli_args": [
+        "GlobalParams/elem_type=hex27",
+        "GlobalParams/order=second",
+        "Outputs/file_base=3d_hex27"
+      ],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "3d_hex27.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "heat_transfer/directional_flux_bc::hex8",
+      "module": "heat_transfer",
+      "rel_dir": "heat_transfer/directional_flux_bc",
+      "input": "3d_elem.i",
+      "cli_args": [
+        "GlobalParams/elem_type=hex8",
+        "Outputs/file_base=3d_hex8"
+      ],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "3d_hex8.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "heat_transfer/directional_flux_bc::quad8",
+      "module": "heat_transfer",
+      "rel_dir": "heat_transfer/directional_flux_bc",
+      "input": "2d_elem.i",
+      "cli_args": [
+        "GlobalParams/elem_type=quad8",
+        "GlobalParams/order=second",
+        "Outputs/file_base=2d_quad8"
+      ],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "2d_quad8.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "heat_transfer/directional_flux_bc::tri3",
+      "module": "heat_transfer",
+      "rel_dir": "heat_transfer/directional_flux_bc",
+      "input": "2d_elem.i",
+      "cli_args": [
+        "GlobalParams/elem_type=tri3",
+        "Outputs/file_base=2d_tri3"
+      ],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "2d_tri3.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "heat_transfer/directional_flux_bc::tri7",
+      "module": "heat_transfer",
+      "rel_dir": "heat_transfer/directional_flux_bc",
+      "input": "2d_elem.i",
+      "cli_args": [
+        "GlobalParams/elem_type=tri7",
+        "GlobalParams/order=third",
+        "Outputs/file_base=2d_tri7"
+      ],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "2d_tri7.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "heat_transfer/fviks/fv_sideset_heat_transfer::fv_sideset_heat_transfer_one_variable",
+      "module": "heat_transfer",
+      "rel_dir": "heat_transfer/fviks/fv_sideset_heat_transfer",
+      "input": "fv_sideset_heat_transfer_one_variable.i",
+      "cli_args": [],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "fv_sideset_heat_transfer_one_variable_out_temperature_0001.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "heat_transfer/gap_heat_transfer_balance::large_gap_heat_transfer_test_rz_cylinder",
+      "module": "heat_transfer",
+      "rel_dir": "heat_transfer/gap_heat_transfer_balance",
+      "input": "large_gap_heat_transfer_test_rz_cylinder.i",
+      "cli_args": [],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "large_gap_heat_transfer_test_rz_cylinder_out.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-06,
+      "mpi_only": false
+    },
+    {
+      "id": "heat_transfer/gap_heat_transfer_htonly::3D",
+      "module": "heat_transfer",
+      "rel_dir": "heat_transfer/gap_heat_transfer_htonly",
+      "input": "gap_heat_transfer_htonly_test.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "gap_heat_transfer_htonly_test_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-06,
+      "mpi_only": false
+    },
+    {
+      "id": "heat_transfer/gap_heat_transfer_htonly::RZ",
+      "module": "heat_transfer",
+      "rel_dir": "heat_transfer/gap_heat_transfer_htonly",
+      "input": "gap_heat_transfer_htonly_rz_test.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "gap_heat_transfer_htonly_rz_test_out.e"
+      ],
+      "rtol": 0.005,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "heat_transfer/gap_heat_transfer_mortar::bc_gap_heat_transfer_displaced_conduction",
+      "module": "heat_transfer",
+      "rel_dir": "heat_transfer/gap_heat_transfer_mortar",
+      "input": "bc_gap_heat_transfer_displaced_conduction.i",
+      "cli_args": [],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "bc_gap_heat_transfer_displaced_conduction_out_NodalTemperature_0001.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "heat_transfer/gap_heat_transfer_mortar::bc_gap_heat_transfer_displaced_radiation",
+      "module": "heat_transfer",
+      "rel_dir": "heat_transfer/gap_heat_transfer_mortar",
+      "input": "bc_gap_heat_transfer_displaced_radiation.i",
+      "cli_args": [],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "bc_gap_heat_transfer_displaced_radiation_out_NodalTemperature_0001.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "heat_transfer/gap_heat_transfer_mortar::large_gap_heat_transfer_test_2d_sphere_mortar_auto",
+      "module": "heat_transfer",
+      "rel_dir": "heat_transfer/gap_heat_transfer_mortar",
+      "input": "large_gap_heat_transfer_test_cylinder_mortar.i",
+      "cli_args": [
+        "Constraints/ced/gap_geometry_type=SPHERE"
+      ],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "large_gap_heat_transfer_test_cylinder_mortar_out_NodalTemperature_0001.csv"
+      ],
+      "rtol": 0.001,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "heat_transfer/gap_heat_transfer_mortar::large_gap_heat_transfer_test_cylinder",
+      "module": "heat_transfer",
+      "rel_dir": "heat_transfer/gap_heat_transfer_mortar",
+      "input": "large_gap_heat_transfer_test_cylinder.i",
+      "cli_args": [],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "large_gap_heat_transfer_test_cylinder_out_NodalTemperature_0001.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "heat_transfer/gap_heat_transfer_mortar::large_gap_heat_transfer_test_cylinder_mortar_auto",
+      "module": "heat_transfer",
+      "rel_dir": "heat_transfer/gap_heat_transfer_mortar",
+      "input": "large_gap_heat_transfer_test_cylinder_mortar.i",
+      "cli_args": [],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "large_gap_heat_transfer_test_cylinder_mortar_out_NodalTemperature_0001.csv"
+      ],
+      "rtol": 0.001,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "heat_transfer/gap_heat_transfer_mortar::large_gap_heat_transfer_test_rz_cylinder_mortar",
+      "module": "heat_transfer",
+      "rel_dir": "heat_transfer/gap_heat_transfer_mortar",
+      "input": "large_gap_heat_transfer_test_rz_cylinder_mortar.i",
+      "cli_args": [],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "large_gap_heat_transfer_test_rz_cylinder_mortar_out_NodalTemperature_0001.csv"
+      ],
+      "rtol": 0.001,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "heat_transfer/gap_heat_transfer_mortar::large_gap_heat_transfer_test_sphere_mortar",
+      "module": "heat_transfer",
+      "rel_dir": "heat_transfer/gap_heat_transfer_mortar",
+      "input": "large_gap_heat_transfer_test_sphere_mortar.i",
+      "cli_args": [],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "large_gap_heat_transfer_test_sphere_mortar_out_NodalTemperature_0001.csv"
+      ],
+      "rtol": 0.06,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "heat_transfer/gap_heat_transfer_mortar::modular_gap_heat_transfer_mortar_displaced_radiation_conduction_separate",
+      "module": "heat_transfer",
+      "rel_dir": "heat_transfer/gap_heat_transfer_mortar",
+      "input": "modular_gap_heat_transfer_mortar_displaced_radiation_conduction_separate.i",
+      "cli_args": [],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "modular_gap_heat_transfer_mortar_displaced_radiation_conduction_separate_out_NodalTemperature_0001.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "heat_transfer/gap_heat_transfer_mortar::modular_multiple",
+      "module": "heat_transfer",
+      "rel_dir": "heat_transfer/gap_heat_transfer_mortar",
+      "input": "gap_heat_transfer_radiation_test.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "gap_heat_transfer_radiation_test_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-06,
+      "mpi_only": false
+    },
+    {
+      "id": "heat_transfer/gap_heat_transfer_radiation::sphere",
+      "module": "heat_transfer",
+      "rel_dir": "heat_transfer/gap_heat_transfer_radiation",
+      "input": "sphere.i",
+      "cli_args": [],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "sphere_out.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "heat_transfer/homogenization::homogenize_tensor_tc",
+      "module": "heat_transfer",
+      "rel_dir": "heat_transfer/homogenization",
+      "input": "heatConduction2D_tensor_tc.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "heatConduction2D_tensor_tc_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "heat_transfer/interface_heating_mortar::constraint_joule_heating_dual_material_insulated",
+      "module": "heat_transfer",
+      "rel_dir": "heat_transfer/interface_heating_mortar",
+      "input": "constraint_joule_heating_dual_material_insulated.i",
+      "cli_args": [
+        "Mesh/allow_renumbering=false"
+      ],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "constraint_joule_heating_dual_material_insulated_out.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "heat_transfer/interface_heating_mortar::constraint_joule_heating_single_material",
+      "module": "heat_transfer",
+      "rel_dir": "heat_transfer/interface_heating_mortar",
+      "input": "constraint_joule_heating_single_material.i",
+      "cli_args": [
+        "Mesh/allow_renumbering=false"
+      ],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "constraint_joule_heating_single_material_out.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "heat_transfer/interface_heating_mortar::transient_joule_heating_constraint",
+      "module": "heat_transfer",
+      "rel_dir": "heat_transfer/interface_heating_mortar",
+      "input": "transient_joule_heating_constraint.i",
+      "cli_args": [
+        "Mesh/allow_renumbering=false"
+      ],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "transient_joule_heating_constraint_out.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "heat_transfer/physics/restart::user_ics",
+      "module": "heat_transfer",
+      "rel_dir": "heat_transfer/physics/restart",
+      "input": "test_fv.i",
+      "cli_args": [
+        "Physics/HeatConduction/FiniteVolume/h1/initial_temperature=100",
+        "Outputs/file_base=user_ics"
+      ],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "user_ics.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "heat_transfer/physics::convective_bc",
+      "module": "heat_transfer",
+      "rel_dir": "heat_transfer/physics",
+      "input": "test_fv_convective_bc.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "test_fv_convective_bc_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "heat_transfer/physics::functor_heat",
+      "module": "heat_transfer",
+      "rel_dir": "heat_transfer/physics",
+      "input": "test_cg.i",
+      "cli_args": [
+        "AuxVariables/Q_0/initial_condition=0",
+        "Physics/HeatConduction/FiniteElement/h1/heat_source_var=Q_0",
+        "Physics/HeatConduction/FiniteElement/h1/heat_source_functor=100",
+        "Outputs/hide=Q_0",
+        "Outputs/file_base=test_cg_functor_hs_out"
+      ],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "test_cg_functor_hs_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "heat_transfer/physics::functor_heat",
+      "module": "heat_transfer",
+      "rel_dir": "heat_transfer/physics",
+      "input": "test_fv.i",
+      "cli_args": [
+        "Physics/HeatConduction/FiniteVolume/h1/heat_source_var=0",
+        "Physics/HeatConduction/FiniteVolume/h1/heat_source_functor=100",
+        "Outputs/file_base=test_fv_functor_hs_out"
+      ],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "test_fv_functor_hs_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "heat_transfer/radiation_participating_media::1d_rad_ambient_cooling",
+      "module": "heat_transfer",
+      "rel_dir": "heat_transfer/radiation_participating_media",
+      "input": "rad_isothermal_medium_1d.i",
+      "cli_args": [
+        "wall_temperature=80.0",
+        "Outputs/file_base=rad_isothermal_medium_1d_ambcooling"
+      ],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "rad_isothermal_medium_1d_ambcooling.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "heat_transfer/radiation_participating_media::1d_rad_energy_coupling_mapp_csv",
+      "module": "heat_transfer",
+      "rel_dir": "heat_transfer/radiation_participating_media",
+      "input": "rad_T_coupled_medium_1d_T.i",
+      "cli_args": [],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "rad_T_coupled_medium_1d_T_out.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "heat_transfer/transient_heat::transient_heat_derivatives",
+      "module": "heat_transfer",
+      "rel_dir": "heat_transfer/transient_heat",
+      "input": "transient_heat_derivatives.i",
+      "cli_args": [],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "transient_heat_derivatives_out.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "heat_transfer/truss_heat_conduction::block_with_line",
+      "module": "heat_transfer",
+      "rel_dir": "heat_transfer/truss_heat_conduction",
+      "input": "block_w_line.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "block_w_line_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "heat_transfer/truss_heat_conduction::rectangle_with_line",
+      "module": "heat_transfer",
+      "rel_dir": "heat_transfer/truss_heat_conduction",
+      "input": "rectangle_w_line.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "rectangle_w_line_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "heat_transfer/view_factors_symmetry::cavity_with_pillars_symmetry_bc",
+      "module": "heat_transfer",
+      "rel_dir": "heat_transfer/view_factors_symmetry",
+      "input": "cavity_with_pillars_symmetry_bc.i",
+      "cli_args": [],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "cavity_with_pillars_symmetry_bc_out.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/1D_axisymmetric::axisymm_gps_small",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/1D_axisymmetric",
+      "input": "axisymm_gps_small.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "axisymm_gps_small_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/1D_axisymmetric::axisymmetric_gps_small",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/1D_axisymmetric",
+      "input": "axisymmetric_gps_small.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "axisymmetric_gps_small_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/1D_axisymmetric::axisymmetric_plane_strain_finite",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/1D_axisymmetric",
+      "input": "axisymm_plane_strain_finite.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "axisymm_plane_strain_finite_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/1D_axisymmetric::axisymmetric_plane_strain_incremental",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/1D_axisymmetric",
+      "input": "axisymm_plane_strain_incremental.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "axisymm_plane_strain_incremental_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/1D_spherical::finiteStrain_1DSphere_hollow",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/1D_spherical",
+      "input": "finiteStrain_1DSphere_hollow.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "finiteStrain_1DSphere_hollow_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/action::two_coord",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/action",
+      "input": "two_coord.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "two_coord_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/ad_1D_spherical::finiteStrain_1DSphere_hollow",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/ad_1D_spherical",
+      "input": "finiteStrain_1DSphere_hollow.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "finiteStrain_1DSphere_hollow_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/ad_action::two_coord",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/ad_action",
+      "input": "two_coord.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "two_coord_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/ad_anisotropic_creep::ad_aniso_creep_xy_3d_shear",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/ad_anisotropic_creep",
+      "input": "ad_aniso_creep_xy_3d_shear.i",
+      "cli_args": [],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "ad_aniso_creep_xy_3d_shear_out.csv"
+      ],
+      "rtol": 0.0001,
+      "atol": 5e-07,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/ad_isotropic_elasticity_tensor::axisymmetric_rz",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/ad_isotropic_elasticity_tensor",
+      "input": "2D-axisymmetric_rz_test.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "2D-axisymmetric_rz_test_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/ad_isotropic_elasticity_tensor::youngs_poissons",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/ad_isotropic_elasticity_tensor",
+      "input": "youngs_modulus_poissons_ratio_test.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "youngs_modulus_poissons_ratio_test_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/ad_linear_elasticity::applied_strain",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/ad_linear_elasticity",
+      "input": "applied_strain.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "applied_strain_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/ad_viscoplasticity_stress_update::initial",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/ad_viscoplasticity_stress_update",
+      "input": "negative_porosity.i",
+      "cli_args": [
+        "Outputs/file_base=negative_porosity_initial_out",
+        "Materials/lps/negative_behavior=INITIAL_CONDITION"
+      ],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "negative_porosity_initial_out.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/ad_viscoplasticity_stress_update::lps_dual",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/ad_viscoplasticity_stress_update",
+      "input": "lps_dual.i",
+      "cli_args": [],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "lps_dual_out.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/ad_viscoplasticity_stress_update::lps_single",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/ad_viscoplasticity_stress_update",
+      "input": "lps_single.i",
+      "cli_args": [],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "lps_single_out.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/central_difference/consistent/3D::explicit",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/central_difference/consistent/3D",
+      "input": "3d_consistent_explicit.i",
+      "cli_args": [],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "3d_consistent_explicit_out.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/central_difference/lumped/1D::implicit_nodalmass",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/central_difference/lumped/1D",
+      "input": "1d_nodalmass_implicit.i",
+      "cli_args": [],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "1d_nodalmass_implicit_out.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/central_difference/lumped/3D::implicit_nodalmass",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/central_difference/lumped/3D",
+      "input": "3d_nodalmass_implicit.i",
+      "cli_args": [],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "3d_nodalmass_implicit_out.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/combined_creep_plasticity::stress_relaxation",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/combined_creep_plasticity",
+      "input": "combined_stress_relaxation.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "combined_stress_relaxation_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/crystal_plasticity/monolithic_material_based::orthotropic_rotation",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/crystal_plasticity/monolithic_material_based",
+      "input": "orthotropic_rotation_Cijkl.i",
+      "cli_args": [],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "orthotropic_rotation_Cijkl_out.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/crystal_plasticity/stress_update_material_based::exception",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/crystal_plasticity/stress_update_material_based",
+      "input": "exception.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "exception_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/crystal_plasticity/user_object_based::user_object_011orientation",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/crystal_plasticity/user_object_based",
+      "input": "user_object_011orientation.i",
+      "cli_args": [],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "user_object_011orientation_out.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/domain_integral_thermal::test_ii_bf",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/domain_integral_thermal",
+      "input": "interaction_integral_2d_bf.i",
+      "cli_args": [],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "interaction_integral_2d_bf_out.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/dynamics/rayleigh_damping::newmark",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/dynamics/rayleigh_damping",
+      "input": "rayleigh_newmark.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "rayleigh_newmark_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/dynamics/time_integration::hht_ti",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/dynamics/time_integration",
+      "input": "hht_test_ti.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "hht_test_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/dynamics/time_integration::newmark",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/dynamics/time_integration",
+      "input": "newmark.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "newmark_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/eigen_decomp_material::2Drz",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/eigen_decomp_material",
+      "input": "pipe_2d.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "pipe_2d_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/finite_strain_elastic::rotation_new",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/finite_strain_elastic",
+      "input": "elastic_rotation_test.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "elastic_rotation_test_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/generalized_plane_strain::generalized_plane_strain_auto_scalar",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/generalized_plane_strain",
+      "input": "generalized_plane_strain_auto_scalar.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "generalized_plane_strain_auto_scalar_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/generalized_plane_strain::generalized_plane_strain_squares",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/generalized_plane_strain",
+      "input": "generalized_plane_strain_squares.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "generalized_plane_strain_squares_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-07,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/gravity::material_vector_body_force",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/gravity",
+      "input": "material_vector_body_force.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "material_vector_body_force_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/j2_plasticity::hard1",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/j2_plasticity",
+      "input": "hard1.i",
+      "cli_args": [],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "hard1.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-05,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/j2_plasticity::small2",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/j2_plasticity",
+      "input": "small_deform2.i",
+      "cli_args": [],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "small_deform2.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-05,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/j_integral::j_3d_as_2d",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/j_integral",
+      "input": "j_integral_3d_as_2d.i",
+      "cli_args": [],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "j_integral_3d_as_2d_out.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/jacobian_damper::ref_damper",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/jacobian_damper",
+      "input": "cube_load_undisplaced.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "cube_load_undisplaced_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/lagrangian/axisymmetric_cylindrical/total/action::action_large_stabilized",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/lagrangian/axisymmetric_cylindrical/total/action",
+      "input": "action.i",
+      "cli_args": [
+        "Outputs/file_base=large_stabilized",
+        "Physics/SolidMechanics/QuasiStatic/all/strain=FINITE"
+      ],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "large_stabilized.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-06,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/lagrangian/axisymmetric_cylindrical/total/action::action_small_stabilized",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/lagrangian/axisymmetric_cylindrical/total/action",
+      "input": "action.i",
+      "cli_args": [
+        "Outputs/file_base=small_stabilized",
+        "Physics/SolidMechanics/QuasiStatic/all/strain=SMALL"
+      ],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "small_stabilized.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-06,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/lagrangian/cartesian/total/action::action_1D",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/lagrangian/cartesian/total/action",
+      "input": "action_1D.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "action_1D_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-06,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/lagrangian/cartesian/total/convergence/2D::neumann",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/lagrangian/cartesian/total/convergence/2D",
+      "input": "neumann.i",
+      "cli_args": [],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "neumann_out.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/lagrangian/cartesian/total/cross_material/interoperability::action_EigenSolution_plasticity",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/lagrangian/cartesian/total/cross_material/interoperability",
+      "input": "new_system_action.i",
+      "cli_args": [
+        "Physics/SolidMechanics/QuasiStatic/all/decomposition_method=EigenSolution",
+        "Outputs/compare/file_base=EigenSolution_plasticity"
+      ],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "EigenSolution_plasticity.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/lagrangian/cartesian/total/cross_material/interoperability::manual_EigenSolution_plasticity",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/lagrangian/cartesian/total/cross_material/interoperability",
+      "input": "new_system_manual_plasticity.i",
+      "cli_args": [
+        "Materials/compute_stress/objective_rate=rashid",
+        "Materials/compute_strain/kinematic_approximation=rashid_eigen",
+        "Outputs/compare/file_base=EigenSolution_plasticity",
+        "GlobalParams/stabilize_strain=true",
+        "GlobalParams/F_bar_mode=incremental"
+      ],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "EigenSolution_plasticity.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/lagrangian/cartesian/total/homogenization/action::mixed_pbc_symmetry_2d",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/lagrangian/cartesian/total/homogenization/action",
+      "input": "2d_pbc_symmetry.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "2d_pbc_symmetry_out.e"
+      ],
+      "rtol": 0.005,
+      "atol": 1e-05,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/lagrangian/cartesian/total/rates::green_naghdi_rotation",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/lagrangian/cartesian/total/rates",
+      "input": "rotation.i",
+      "cli_args": [
+        "Materials/stress/objective_rate=green_naghdi",
+        "Outputs/file_base=green_naghdi_rotation_out"
+      ],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "green_naghdi_rotation_out.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-06,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/lagrangian/cartesian/total/rates::truesdell_rotation",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/lagrangian/cartesian/total/rates",
+      "input": "rotation.i",
+      "cli_args": [
+        "Materials/stress/objective_rate=truesdell",
+        "Outputs/file_base=truesdell_rotation_out"
+      ],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "truesdell_rotation_out.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-06,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/lagrangian/cartesian/total/stabilization::cook_large_updated",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/lagrangian/cartesian/total/stabilization",
+      "input": "cook_large.i",
+      "cli_args": [],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "cook_large_out.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/lagrangian/cartesian/updated/action::action_1D",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/lagrangian/cartesian/updated/action",
+      "input": "action_1D.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "action_1D_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-06,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/lagrangian/cartesian/updated/convergence/2D::neumann",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/lagrangian/cartesian/updated/convergence/2D",
+      "input": "neumann.i",
+      "cli_args": [],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "neumann_out.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/lagrangian/cartesian/updated/stabilization::cook_large_total",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/lagrangian/cartesian/updated/stabilization",
+      "input": "cook_large.i",
+      "cli_args": [],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "cook_large_out.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/lagrangian/materials/correctness::neohookean",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/lagrangian/materials/correctness",
+      "input": "neohookean.i",
+      "cli_args": [],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "neohookean_out.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/lagrangian/materials/correctness::neohookean_small_deformation",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/lagrangian/materials/correctness",
+      "input": "neohookean.i",
+      "cli_args": [
+        "GlobalParams/large_kinematics=false",
+        "Outputs/file_base=neohookean_small_deformation_out"
+      ],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "neohookean_small_deformation_out.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/mandel_notation::symmetric_tensor",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/mandel_notation",
+      "input": "symmetric_small_elastic.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "symmetric_small_elastic_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/old_state_ic::velocity_ic",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/old_state_ic",
+      "input": "velocity_ic.i",
+      "cli_args": [],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "velocity_ic_out.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/plane_stress::weak_plane_stress_incremental",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/plane_stress",
+      "input": "weak_plane_stress_incremental.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "weak_plane_stress_incremental_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/porosity::ad",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/porosity",
+      "input": "ad.i",
+      "cli_args": [],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "ad_out.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/postprocessors::material_tensor_avg_AD_test",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/postprocessors",
+      "input": "material_tensor_average_test.i",
+      "cli_args": [
+        "Materials/stress/type=ADComputeFiniteStrainElasticStress",
+        "Materials/elasticity_tensor/type=ADComputeElasticityTensor",
+        "Physics/SolidMechanics/QuasiStatic/all/use_automatic_differentiation=true",
+        "Outputs/file_base=material_tensor_average_AD_test_out",
+        "Postprocessors/szz_avg/type=ADMaterialTensorAverage",
+        "Postprocessors/szz_int/type=ADMaterialTensorIntegral"
+      ],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "material_tensor_average_AD_test_out.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/power_law_creep::cp_power_law_creep",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/power_law_creep",
+      "input": "cp_power_law_creep.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "cp_power_law_creep_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/power_law_creep::smallstrain",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/power_law_creep",
+      "input": "ad_smallstrain.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "ad_smallstrain_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/pressure::predeclared_boundaries",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/pressure",
+      "input": "pressure_predeclared_boundaries.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "pressure_predeclared_boundaries_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/reference_residual::test_with_perfgraph",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/reference_residual",
+      "input": "reference_residual_perfgraph.i",
+      "cli_args": [],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "reference_residual_perfgraph_out.csv"
+      ],
+      "rtol": 1000.0,
+      "atol": 1.0,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/rom_stress_update::3tile_json",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/rom_stress_update",
+      "input": "3tile_json.i",
+      "cli_args": [],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "3tile_json_out.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/scalar_material_damage::ad_scalar_damage_material",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/scalar_material_damage",
+      "input": "ad_scalar_material_damage.i",
+      "cli_args": [],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "ad_scalar_material_damage_out.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-06,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/scalar_material_damage::scalar_damage_material_creep_power",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/scalar_material_damage",
+      "input": "scalar_material_damage_creep_power.i",
+      "cli_args": [],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "scalar_material_damage_creep_power_out.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-06,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/shell/static::finite_straintest_axial",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/shell/static",
+      "input": "finite_straintest.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "finite_straintest_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/shell/static::inclined_plane",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/shell/static",
+      "input": "inclined_straintest.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "inclined_straintest_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/shell/static::plate_cantilever",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/shell/static",
+      "input": "plate_cantilever.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "plate_cantilever_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/shell/static::rotated_beam_bending",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/shell/static",
+      "input": "beam_bending_moment_AD_2.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "beam_bending_moment_AD_2_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/shell/static::tapered",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/shell/static",
+      "input": "tapered.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "tapered_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/smeared_cracking::power",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/smeared_cracking",
+      "input": "cracking_power.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "cracking_power_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/strain_adjusted_density::rspherical",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/strain_adjusted_density",
+      "input": "exact_rspherical.i",
+      "cli_args": [],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "exact_rspherical_out.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/strain_energy_density::ad_rate_model_weak_plane",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/strain_energy_density",
+      "input": "ad_rate_model_weak_plane.i",
+      "cli_args": [],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "ad_rate_model_weak_plane_out.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/strain_energy_density::rate_model",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/strain_energy_density",
+      "input": "rate_model.i",
+      "cli_args": [],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "rate_model_out.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/strain_energy_density::tot_elas",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/strain_energy_density",
+      "input": "tot_model.i",
+      "cli_args": [],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "tot_model_out.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/strain_energy_density::tot_elas_stress_name",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/strain_energy_density",
+      "input": "tot_model_stress_name.i",
+      "cli_args": [],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "tot_model_stress_name_out.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/thermal_expansion::ad_constant_expansion_coeff_old",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/thermal_expansion",
+      "input": "ad_constant_expansion_coeff.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "ad_constant_expansion_coeff_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/thermal_expansion::constant_expansion_stress_free_temp",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/thermal_expansion",
+      "input": "constant_expansion_stress_free_temp.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "constant_expansion_stress_free_temp_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/thermal_expansion_function::dilatation",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/thermal_expansion_function",
+      "input": "dilatation.i",
+      "cli_args": [],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "dilatation_out.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/thermal_expansion_function::mean_scaling",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/thermal_expansion_function",
+      "input": "mean.i",
+      "cli_args": [
+        "Outputs/file_base=mean_scaling_out",
+        "Materials/thermal_expansion_strain/thermal_expansion_scale_factor=1.1"
+      ],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "mean_scaling_out.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/thermal_expansion_function::small_const",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/thermal_expansion_function",
+      "input": "small_const.i",
+      "cli_args": [],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "small_const_out.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/umat/elastic_hardening::elastic_small_reference",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/umat/elastic_hardening",
+      "input": "elastic.i",
+      "cli_args": [
+        "Materials/active=elastic stress",
+        "Materials/stress/type=ComputeLinearElasticStress",
+        "Physics/SolidMechanics/QuasiStatic/all/strain=SMALL",
+        "Outputs/file_base=elastic_small"
+      ],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "elastic_small.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/umat/temperature::elastic_dtemperature_reference",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/umat/temperature",
+      "input": "elastic_dtemperature.i",
+      "cli_args": [
+        "Materials/active=elastic stress"
+      ],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "elastic_dtemperature_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/volumetric_eigenstrain::ad_volumetric_eigenstrain",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/volumetric_eigenstrain",
+      "input": "ad_volumetric_eigenstrain.i",
+      "cli_args": [],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "ad_volumetric_eigenstrain_out.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/weak_plane_shear::large2",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/weak_plane_shear",
+      "input": "large_deform2.i",
+      "cli_args": [],
+      "diff_type": "Exodiff",
+      "gold_files": [
+        "large_deform2_out.e"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 0.1,
+      "mpi_only": false
+    },
+    {
+      "id": "solid_mechanics/weak_plane_tensile::small2",
+      "module": "solid_mechanics",
+      "rel_dir": "solid_mechanics/weak_plane_tensile",
+      "input": "small_deform2.i",
+      "cli_args": [],
+      "diff_type": "CSVDiff",
+      "gold_files": [
+        "small_deform2_out.csv"
+      ],
+      "rtol": 5.5e-05,
+      "atol": 1e-08,
+      "mpi_only": false
+    }
+  ]
+}
