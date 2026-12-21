@@ -135,6 +135,21 @@ def _parse_spec_file(spec_path: Path, module: str, root: Path) -> list[dict]:
         atol_str = _extract_field(body, "abs_zero")
         rtol = float(rtol_str) if rtol_str else DEFAULT_RTOL
         atol = float(atol_str) if atol_str else DEFAULT_ATOL
+        inp_text = (test_dir / inp).read_text(
+            encoding="utf-8", errors="ignore"
+        ).lower()
+        cli_text = " ".join(cli_args).lower()
+        mpi_only = module == "mfem" or any(
+            tok in inp_text or tok in cli_text
+            for tok in (
+                "hypre",
+                "boomeramg",
+                "superlu_dist",
+                "mumps",
+                "parmetis",
+                "ptscotch",
+            )
+        )
         results.append(
             {
                 "id": f"{rel_dir}::{name}",
@@ -147,7 +162,7 @@ def _parse_spec_file(spec_path: Path, module: str, root: Path) -> list[dict]:
                 "gold_files": gold_files,
                 "rtol": max(rtol, DEFAULT_RTOL),
                 "atol": max(atol, DEFAULT_ATOL),
-                "mpi_only": module == "mfem",
+                "mpi_only": mpi_only,
             }
         )
     return results

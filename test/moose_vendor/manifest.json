@@ -196,7 +196,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "contact/mortar_aux_kernels::frictional-mortar-3d-status",
@@ -212,7 +212,7 @@
       ],
       "rtol": 0.001,
       "atol": 0.0001,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "contact/mortar_dynamics::block-dynamics-friction",
@@ -408,7 +408,7 @@
       ],
       "rtol": 0.0001,
       "atol": 0.0001,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "contact/pdass_problems::ironing_penalty_action",
@@ -424,7 +424,7 @@
       ],
       "rtol": 0.0001,
       "atol": 0.0001,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "contact/ranfs-and-scaling::no-scaling",
@@ -442,7 +442,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "contact/simple_contact/two_block_compress::frictionless-compress-2d_pg",
@@ -456,7 +456,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "contact/simple_contact::simple_contact_test2",
@@ -470,7 +470,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "contact/tan-pen-and-scaling::no-scaling",
@@ -488,7 +488,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "contact/verification/patch_tests/automatic_patch_update::sliding_blocks",
@@ -505,7 +505,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-07,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "heat_transfer/directional_flux_bc::3d",
@@ -734,7 +734,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-06,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "heat_transfer/gap_heat_transfer_balance::large_gap_heat_transfer_test_rz_cylinder",
@@ -748,7 +748,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-06,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "heat_transfer/gap_heat_transfer_htonly::3D",
@@ -762,7 +762,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-06,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "heat_transfer/gap_heat_transfer_htonly::RZ",
@@ -776,7 +776,7 @@
       ],
       "rtol": 0.005,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "heat_transfer/gap_heat_transfer_htonly::syntax",
@@ -790,7 +790,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-06,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "heat_transfer/gap_heat_transfer_mortar::bc_gap_heat_transfer_displaced_conduction",
@@ -852,7 +852,7 @@
       ],
       "rtol": 0.001,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "heat_transfer/gap_heat_transfer_mortar::large_gap_heat_transfer_test_2d_sphere_mortar_auto",
@@ -868,7 +868,7 @@
       ],
       "rtol": 0.001,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "heat_transfer/gap_heat_transfer_mortar::large_gap_heat_transfer_test_cylinder",
@@ -882,7 +882,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "heat_transfer/gap_heat_transfer_mortar::large_gap_heat_transfer_test_cylinder_mortar",
@@ -899,7 +899,7 @@
       ],
       "rtol": 0.001,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "heat_transfer/gap_heat_transfer_mortar::large_gap_heat_transfer_test_cylinder_mortar_auto",
@@ -913,7 +913,7 @@
       ],
       "rtol": 0.001,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "heat_transfer/gap_heat_transfer_mortar::large_gap_heat_transfer_test_rz_cylinder",
@@ -927,7 +927,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "heat_transfer/gap_heat_transfer_mortar::large_gap_heat_transfer_test_rz_cylinder_mortar",
@@ -941,7 +941,7 @@
       ],
       "rtol": 0.001,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "heat_transfer/gap_heat_transfer_mortar::large_gap_heat_transfer_test_sphere",
@@ -955,7 +955,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "heat_transfer/gap_heat_transfer_mortar::large_gap_heat_transfer_test_sphere_mortar",
@@ -969,7 +969,7 @@
       ],
       "rtol": 0.06,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "heat_transfer/gap_heat_transfer_mortar::modular_gap_heat_transfer_mortar_displaced_conduction",
@@ -1112,7 +1112,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "heat_transfer/homogenization::homogenize_tensor_tc",
@@ -1389,7 +1389,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "heat_transfer/radiation_participating_media::1d_rad_energy_coupling_mapp",
@@ -1403,7 +1403,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "heat_transfer/radiation_participating_media::1d_rad_energy_coupling_mapp_csv",
@@ -1417,7 +1417,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "heat_transfer/transient_heat::transient_heat_derivatives",
@@ -1445,7 +1445,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "heat_transfer/truss_heat_conduction::block_with_line",
@@ -1473,7 +1473,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "heat_transfer/truss_heat_conduction::strip",
@@ -1487,7 +1487,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "heat_transfer/view_factors::obstructed",
@@ -1699,7 +1699,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "solid_mechanics/action::two_coord",
@@ -1713,7 +1713,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "solid_mechanics/ad_1D_spherical::finiteStrain_1DSphere_hollow",
@@ -1741,7 +1741,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "solid_mechanics/ad_anisotropic_creep::ad_aniso_creep_x_3d_shear",
@@ -1755,7 +1755,7 @@
       ],
       "rtol": 0.0001,
       "atol": 5e-07,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "solid_mechanics/ad_anisotropic_creep::ad_aniso_creep_xy_3d_shear",
@@ -1769,7 +1769,7 @@
       ],
       "rtol": 0.0001,
       "atol": 5e-07,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "solid_mechanics/ad_finite_strain_jacobian::3d_bar",
@@ -1811,7 +1811,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "solid_mechanics/ad_isotropic_elasticity_tensor::bulk_shear",
@@ -1982,7 +1982,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "solid_mechanics/anisotropic_elastoplasticity::3D_hoop_strain_comparison_coarse_yaxis",
@@ -1996,7 +1996,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "solid_mechanics/anisotropic_elastoplasticity::3D_hoop_strain_comparison_coarse_zaxis",
@@ -2010,7 +2010,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "solid_mechanics/anisotropic_plasticity::anis_elasticity_test",
@@ -2176,7 +2176,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "solid_mechanics/combined_creep_plasticity::stress_relaxation",
@@ -2634,7 +2634,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "solid_mechanics/crystal_plasticity/user_object_based::orthotropic_rotation_Cijkl",
@@ -2662,7 +2662,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "solid_mechanics/crystal_plasticity/user_object_based::user_object_011orientation",
@@ -2676,7 +2676,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "solid_mechanics/domain_integral_thermal::test_ii_bf",
@@ -2914,7 +2914,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "solid_mechanics/finite_strain_elastic::eigen_sol",
@@ -2928,7 +2928,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "solid_mechanics/finite_strain_elastic::fake_plastic",
@@ -2942,7 +2942,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "solid_mechanics/finite_strain_elastic::rotation_new",
@@ -3309,7 +3309,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "solid_mechanics/j_integral_vtest::fgm_5",
@@ -3323,7 +3323,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "solid_mechanics/j_integral_vtest::j_int_fgm_sif",
@@ -3339,7 +3339,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "solid_mechanics/jacobian_damper::ref_damper",
@@ -4085,7 +4085,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "solid_mechanics/mandel_notation::symmetric_tensor",
@@ -4099,7 +4099,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "solid_mechanics/multi_power_law::multipowerlaw_two_intervals_no_continuity",
@@ -4127,7 +4127,7 @@
       ],
       "rtol": 0.0005,
       "atol": 0.0001,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "solid_mechanics/old_state_ic::velocity_ic",
@@ -4406,7 +4406,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "solid_mechanics/rate_independent_cyclic_hardening::1D_ratcheting_nonlin_kinharden_stress_controlled",
@@ -4660,7 +4660,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "solid_mechanics/shell/static::finite_straintest_axial",
@@ -4758,7 +4758,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "solid_mechanics/shell/static::pinched_cylinder_y",
@@ -4804,7 +4804,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "solid_mechanics/shell/static::plate_concentrated_loads",
@@ -4818,7 +4818,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "solid_mechanics/shell/static::rotated_beam_bending",
@@ -4846,7 +4846,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "solid_mechanics/shell/static::straintest_axial",
@@ -4888,7 +4888,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "solid_mechanics/shell/static::tank_shell_rotated",
@@ -4902,7 +4902,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "solid_mechanics/shell/static::tapered",
@@ -4972,7 +4972,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "solid_mechanics/strain_energy_density::incr_elas_plas",
@@ -4986,7 +4986,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "solid_mechanics/strain_energy_density::incr_model_sensitivity",
@@ -5000,7 +5000,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-06,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "solid_mechanics/strain_energy_density::nonAD_rate_model_weak_plane",
@@ -5014,7 +5014,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "solid_mechanics/strain_energy_density::rate_model",
@@ -5028,7 +5028,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "solid_mechanics/strain_energy_density::rate_model_small",
@@ -5042,7 +5042,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "solid_mechanics/strain_energy_density::tot_elas",
@@ -5056,7 +5056,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "solid_mechanics/strain_energy_density::tot_elas_stress_name",
@@ -5070,7 +5070,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "solid_mechanics/thermal_expansion::ad_constant_expansion_coeff",

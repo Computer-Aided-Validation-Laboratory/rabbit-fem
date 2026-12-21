@@ -27,6 +27,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from test_mfem import _mfem_backend_available  # noqa: E402
+from rabbit.cli import is_mpi_binary  # noqa: E402
 from rabbit.sims import run_rabbit  # noqa: E402
 
 VENDOR_DIR = Path(__file__).resolve().parent / "moose_vendor"
@@ -120,8 +121,10 @@ _VENDOR_TESTS = _load_manifest_tests()
 )
 def test_moose_vendor_gold(case: dict, tmp_path: Path) -> None:
     """Run a vendored MOOSE test case and verify against its gold files."""
-    if case.get("mpi_only") and not _mfem_backend_available():
+    if case.get("module") == "mfem" and not _mfem_backend_available():
         pytest.skip("MFEM backend not compiled into this binary.")
+    if case.get("mpi_only") and not is_mpi_binary():
+        pytest.skip("Test requires MPI/Hypre/MUMPS (skipped on serial build).")
 
     src_dir = VENDOR_DIR / case["rel_dir"]
     run_dir = tmp_path / "run"
