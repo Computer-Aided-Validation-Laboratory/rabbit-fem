@@ -70,7 +70,7 @@ def _ensure_mpich_fortran_compat(binary_path: Path) -> None:
             return
     except OSError:
         return
-    if Path("/usr/lib64/mpich/lib/libmpifort.so.12").is_file():
+    if _find_host_library("libmpifort.so.12") is not None:
         return
     try:
         ctypes.CDLL("libmpifort.so.12")

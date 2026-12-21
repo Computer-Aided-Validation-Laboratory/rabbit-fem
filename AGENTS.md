@@ -75,10 +75,11 @@ For every failure:
    * Do not refactor unrelated code while fixing CI.
    * Do not introduce additional abstractions unless they materially improve correctness, portability or maintainability.
 
-9. Add regression protection
+9. Keep testing focused on real builds and simulations
 
-   * Where practical, add or update a test that would have caught the underlying problem.
-   * Test the invariant we actually depend on, rather than reproducing one particular CI environment.
+   * Do NOT add unit tests for the build process, packaging scripts, or internal build helpers (and never add mock-based tests).
+   * All we care about in testing is that the project builds cleanly and runs the supplied `.i` simulation files (plus gold numerical accuracy checks).
+   * Build and packaging invariants are verified by the actual build and clean-machine smoke tests, not by mocked unit tests.
 
 10. Verify your assumptions
 
