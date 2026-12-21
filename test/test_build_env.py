@@ -634,4 +634,71 @@ def test_default_build_jobs_caps_by_ram_and_respects_override(
     assert common_mod._default_build_jobs() == 6
 
 
+def test_remove_unused_mpich_cxx_needed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Only libmpicxx/libmpichcxx DT_NEEDED entries are removed."""
+    from types import SimpleNamespace
+    from build import common as common_mod
+
+    elf = tmp_path / "libfake.so"
+    elf.write_bytes(b"")
+    removed: list[tuple[str, str]] = []
+
+    def fake_run(cmd, **_kwargs):
+        if "--print-needed" in cmd:
+            return SimpleNamespace(
+                stdout=(
+                    "libmpi.so.12\n"
+                    "libmpicxx.so.12\n"
+                    "libmpifort.so.12\n"
+                    "libmpichcxx.so.12\n"
+                )
+            )
+        if "--remove-needed" in cmd:
+            removed.append((cmd[2], cmd[3]))
+            return SimpleNamespace(stdout="")
+        raise AssertionError(f"Unexpected cmd: {cmd}")
+
+    monkeypatch.setattr(common_mod.subprocess, "run", fake_run)
+    common_mod._remove_unused_mpich_cxx_needed([elf], "patchelf")
+    assert removed == [
+        ("libmpicxx.so.12", str(elf)),
+        ("libmpichcxx.so.12", str(elf)),
+    ]
+
+
+def test_ensure_mpich_fortran_compat_bridges_debian_soname(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Create libmpifort.so.12 symlink when host provides libmpichfort.so.12."""
+    from rabbit import cli as cli_mod
+
+    bin_dir = tmp_path / "bin"
+    lib_dir = tmp_path / "lib"
+    bin_dir.mkdir()
+    lib_dir.mkdir()
+    fake_bin = bin_dir / "rabbit"
+    fake_bin.write_bytes(b"\x7fELF...libmpifort.so.12...")
+    host_fort = tmp_path / "libmpichfort.so.12"
+    host_fort.write_bytes(b"")
+
+    monkeypatch.setattr(cli_mod.sys, "platform", "linux")
+    monkeypatch.setattr(cli_mod, "is_mpi_binary", lambda: True)
+    monkeypatch.setattr(
+        cli_mod.ctypes,
+        "CDLL",
+        lambda _name: (_ for _ in ()).throw(OSError("not found")),
+    )
+    monkeypatch.setattr(
+        cli_mod, "_find_host_library", lambda _name: host_fort
+    )
+
+    cli_mod._ensure_mpich_fortran_compat(fake_bin)
+    link = lib_dir / "libmpifort.so.12"
+    assert link.is_symlink()
+    assert link.resolve() == host_fort.resolve()
+
+
+
 

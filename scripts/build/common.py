@@ -914,7 +914,16 @@ def stage_artifacts(
                 patchelf_bin = str(cand)
                 break
 
+        staged_libs = [f for f in lib_target_dir.glob("*.so*") if f.is_file()]
+
         if is_mpi_build() and mpi_impl() == "mpich":
+            # AlmaLinux/RHEL mpicxx unconditionally links -lmpicxx even
+            # though MOOSE/PETSc/MFEM use zero MPI C++ binding symbols.
+            # Debian/Ubuntu calls it libmpichcxx.so.12, so drop the unused
+            # DT_NEEDED entry to avoid cross-distro missing-library errors.
+            _remove_unused_mpich_cxx_needed(
+                [dest_bin, *staged_libs], patchelf_bin
+            )
             # MPICH libs live in the default loader path
             # (/usr/lib/x86_64-linux-gnu or /usr/lib64/mpich/lib), so
             # include the relocatable entries plus RHEL's MPICH lib dir.
@@ -936,17 +945,36 @@ def stage_artifacts(
             [patchelf_bin, "--set-rpath", rpath_app, str(dest_bin)],
             check=True,
         )
-        for f in lib_target_dir.glob("*.so*"):
-            if f.is_file():
-                subprocess.run(
-                    [patchelf_bin, "--set-rpath", rpath_lib, str(f)],
-                    check=True,
-                )
+        for f in staged_libs:
+            subprocess.run(
+                [patchelf_bin, "--set-rpath", rpath_lib, str(f)],
+                check=True,
+            )
 
     print(
         f"Staged rabbit binary and {len(resolved_libs)} libraries "
         f"at {dest_bin}"
     )
+
+
+def _remove_unused_mpich_cxx_needed(
+    elf_paths: list[Path], patchelf_bin: str
+) -> None:
+    """Drop unused libmpicxx/libmpichcxx DT_NEEDED entries from MPICH ELFs."""
+    for elf in elf_paths:
+        res = subprocess.run(
+            [patchelf_bin, "--print-needed", str(elf)],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        for needed in res.stdout.splitlines():
+            soname = needed.strip()
+            if soname.startswith(("libmpicxx.so", "libmpichcxx.so")):
+                subprocess.run(
+                    [patchelf_bin, "--remove-needed", soname, str(elf)],
+                    check=True,
+                )
 
 
 def _parse_version_tuple(ver: str) -> tuple[int, ...]:
