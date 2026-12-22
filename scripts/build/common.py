@@ -394,6 +394,22 @@ def mpi_impl() -> str:
     return impl
 
 
+def _mpich_tool(base: str) -> str:
+    """Resolve an MPICH wrapper across Debian/Ubuntu and RHEL/AlmaLinux.
+
+    Debian/Ubuntu installs suffixed wrappers (``mpicc.mpich``) on PATH;
+    RHEL/AlmaLinux (including ``manylinux_2_28``) installs unsuffixed
+    wrappers under ``/usr/lib64/mpich/bin``.
+    """
+    suffixed = f"{base}.mpich"
+    if shutil.which(suffixed):
+        return suffixed
+    rhel_path = Path(f"/usr/lib64/mpich/bin/{base}")
+    if rhel_path.is_file():
+        return str(rhel_path)
+    return suffixed
+
+
 def mpi_compiler_env(
     zigcc_path: Path, zigcxx_path: Path
 ) -> dict[str, str]:
@@ -401,15 +417,15 @@ def mpi_compiler_env(
 
     OpenMPI wrappers read ``OMPI_CC``/``OMPI_CXX``; MPICH wrappers read
     ``MPICH_CC``/``MPICH_CXX`` (both documented wrapper variables).
-    MPICH names are explicitly suffixed so a machine with both runtimes
+    MPICH names are explicitly resolved so a machine with both runtimes
     still resolves deterministically.
     """
     if mpi_impl() == "mpich":
         return {
             "MPICH_CC": str(zigcc_path),
             "MPICH_CXX": str(zigcxx_path),
-            "CC": "mpicc.mpich",
-            "CXX": "mpicxx.mpich",
+            "CC": _mpich_tool("mpicc"),
+            "CXX": _mpich_tool("mpicxx"),
         }
     return {
         "OMPI_CC": str(zigcc_path),
@@ -422,21 +438,46 @@ def mpi_compiler_env(
 def mpi_fortran_wrapper() -> str:
     """MPI Fortran wrapper for the selected implementation."""
     if is_mpi_build() and mpi_impl() == "mpich":
-        return "mpif90.mpich"
+        return _mpich_tool("mpif90")
     return "mpif90"
 
 
 def mpi_exec() -> str:
     """MPI launcher for the selected implementation.
 
-    Mirrors :func:`mpi_fortran_wrapper`: the explicit
-    ``mpiexec.mpich`` keeps MPICH runs off a foreign default launcher
-    (PETSc aborts configure when MPICH libraries meet an Open MPI
-    mpiexec). Serial builds never consult it.
+    Mirrors :func:`mpi_fortran_wrapper`: the explicit MPICH launcher
+    keeps MPICH runs off a foreign default launcher (PETSc aborts
+    configure when MPICH libraries meet an Open MPI mpiexec). Serial
+    builds never consult it.
     """
     if is_mpi_build() and mpi_impl() == "mpich":
-        return "mpiexec.mpich"
+        return _mpich_tool("mpiexec")
     return "mpiexec"
+
+
+def _default_build_jobs() -> int:
+    """Return parallel make job count bounded by CPU count and system RAM.
+
+    MOOSE unity C++ translation units with GCC 14 + -O3 + MFEM/PETSc
+    headers can peak at ~4-5 GiB per compiler process. Respects an
+    explicit ``MOOSE_JOBS`` override; otherwise caps concurrency to
+    roughly one job per 6 GiB of physical RAM so 16 GiB machines
+    (including GitHub-hosted Linux runners) default to ``-j2`` instead
+    of OOM-killing the build.
+    """
+    explicit = os.environ.get("MOOSE_JOBS", "").strip()
+    if explicit:
+        return max(1, int(explicit))
+    cpus = os.cpu_count() or 4
+    try:
+        pages = os.sysconf("SC_PHYS_PAGES")
+        page_size = os.sysconf("SC_PAGE_SIZE")
+        if pages > 0 and page_size > 0:
+            ram_gib = (pages * page_size) / (1024 ** 3)
+            return min(cpus, max(1, int(ram_gib // 6)))
+    except (AttributeError, ValueError, OSError):
+        pass
+    return cpus
 
 
 def build_rabbit_binary(
@@ -467,7 +508,7 @@ def build_rabbit_binary(
         env["CC"] = str(zigcc_path)
         env["CXX"] = str(zigcxx_path)
 
-    jobs = os.environ.get("MOOSE_JOBS", str(os.cpu_count() or 4))
+    jobs = _default_build_jobs()
     cmd = ["make", f"-j{jobs}"]
 
     print(f"Building RabbitApp with MOOSE_DIR={moose_dir} ({jobs} jobs)...")
@@ -506,6 +547,8 @@ def find_needed_libraries(
         # MPICH runtime stays external like OpenMPI above (the wheel
         # links the system MPI ecosystem; smoke installs libmpich12).
         "libmpich",
+        "libmpifort.so",
+        "libmpicxx.so",
         "libopen-pal.so",
         "libopen-rte.so",
         "libhwloc.so",
@@ -513,8 +556,6 @@ def find_needed_libraries(
         "libz.so",
         "libtirpc.so",
         "libgfortran.so",
-        "libquadmath.so",
-        "libgomp.so",
         "liblzma.so",
         "libsz.so",
         "libX11.so",
@@ -621,6 +662,10 @@ _SYSTEM_OPENMP_PATTERNS = (
     "/usr/lib/llvm-*/lib/libomp.so*",
     "/opt/rocm-*/lib/llvm/lib/libomp.so*",
     "/opt/rocm-*/lib/llvm/lib-debug/libomp.so*",
+    "/usr/lib64/libgomp.so*",
+    "/usr/lib/x86_64-linux-gnu/libgomp.so*",
+    "/usr/lib64/libquadmath.so*",
+    "/usr/lib/x86_64-linux-gnu/libquadmath.so*",
 )
 
 # Homebrew runtime libraries. The macOS linker records absolute build
@@ -869,31 +914,168 @@ def stage_artifacts(
                 patchelf_bin = str(cand)
                 break
 
+        staged_libs = [f for f in lib_target_dir.glob("*.so*") if f.is_file()]
+
         if is_mpi_build() and mpi_impl() == "mpich":
+            # AlmaLinux/RHEL mpicxx unconditionally links -lmpicxx even
+            # though MOOSE/PETSc/MFEM use zero MPI C++ binding symbols.
+            # Debian/Ubuntu calls it libmpichcxx.so.12, so drop the unused
+            # DT_NEEDED entry to avoid cross-distro missing-library errors.
+            _remove_unused_mpich_cxx_needed(
+                [dest_bin, *staged_libs], patchelf_bin
+            )
             # MPICH libs live in the default loader path
-            # (/usr/lib/x86_64-linux-gnu via libmpich12), so only the
-            # relocatable entries are needed.
-            rpath_app = "$ORIGIN/../lib"
-            rpath_lib = "$ORIGIN"
+            # (/usr/lib/x86_64-linux-gnu or /usr/lib64/mpich/lib), so
+            # include the relocatable entries plus RHEL's MPICH lib dir.
+            rpath_app = "$ORIGIN/../lib:/usr/lib64/mpich/lib"
+            rpath_lib = "$ORIGIN:/usr/lib64/mpich/lib"
         else:
-            rpath_app = "$ORIGIN/../lib:/usr/lib/x86_64-linux-gnu/openmpi/lib"
-            rpath_lib = "$ORIGIN:/usr/lib/x86_64-linux-gnu/openmpi/lib"
+            rpath_app = (
+                "$ORIGIN/../lib"
+                ":/usr/lib/x86_64-linux-gnu/openmpi/lib"
+                ":/usr/lib64/openmpi/lib"
+            )
+            rpath_lib = (
+                "$ORIGIN"
+                ":/usr/lib/x86_64-linux-gnu/openmpi/lib"
+                ":/usr/lib64/openmpi/lib"
+            )
 
         subprocess.run(
             [patchelf_bin, "--set-rpath", rpath_app, str(dest_bin)],
             check=True,
         )
-        for f in lib_target_dir.glob("*.so*"):
-            if f.is_file():
-                subprocess.run(
-                    [patchelf_bin, "--set-rpath", rpath_lib, str(f)],
-                    check=True,
-                )
+        for f in staged_libs:
+            subprocess.run(
+                [patchelf_bin, "--set-rpath", rpath_lib, str(f)],
+                check=True,
+            )
 
     print(
         f"Staged rabbit binary and {len(resolved_libs)} libraries "
         f"at {dest_bin}"
     )
+
+
+def _remove_unused_mpich_cxx_needed(
+    elf_paths: list[Path], patchelf_bin: str
+) -> None:
+    """Drop unused libmpicxx/libmpichcxx DT_NEEDED entries from MPICH ELFs."""
+    for elf in elf_paths:
+        res = subprocess.run(
+            [patchelf_bin, "--print-needed", str(elf)],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        for needed in res.stdout.splitlines():
+            soname = needed.strip()
+            if soname.startswith(("libmpicxx.so", "libmpichcxx.so")):
+                subprocess.run(
+                    [patchelf_bin, "--remove-needed", soname, str(elf)],
+                    check=True,
+                )
+
+
+def _parse_version_tuple(ver: str) -> tuple[int, ...]:
+    """Parse a dot-separated version string into an integer tuple."""
+    return tuple(int(part) for part in ver.split("."))
+
+
+def detect_elf_max_symbol_versions(
+    elf_paths: list[Path],
+) -> dict[str, tuple[int, ...]]:
+    """Return the highest required ELF symbol version per symbol prefix.
+
+    Inspects ``GLIBC_*``, ``GLIBCXX_*``, ``CXXABI_*``, ``GCC_*``, and
+    ``GFORTRAN_*`` version requirements via ``readelf -V``.
+    """
+    max_versions: dict[str, tuple[int, ...]] = {}
+    pattern = re.compile(
+        r"Name:\s+((?:GLIBC|GLIBCXX|CXXABI|GCC|GFORTRAN)_[0-9.]+)"
+    )
+    for elf_path in elf_paths:
+        if not elf_path.is_file():
+            continue
+        try:
+            res = subprocess.run(
+                ["readelf", "-V", str(elf_path)],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+        except (OSError, subprocess.CalledProcessError):
+            continue
+        for match in pattern.finditer(res.stdout):
+            prefix, ver = match.group(1).split("_", 1)
+            ver_tuple = _parse_version_tuple(ver)
+            if (
+                prefix not in max_versions
+                or ver_tuple > max_versions[prefix]
+            ):
+                max_versions[prefix] = ver_tuple
+    return max_versions
+
+
+def _parse_manylinux_glibc(tag: str) -> tuple[int, int] | None:
+    """Extract ``(major, minor)`` glibc version from a PEP 600 tag."""
+    match = re.match(r"^manylinux_(\d+)_(\d+)_", tag)
+    if not match:
+        return None
+    return int(match.group(1)), int(match.group(2))
+
+
+def resolve_linux_platform_tag(repo_dir: Path) -> str:
+    """Determine and verify the PEP 600 manylinux tag for Linux wheels.
+
+    If ``RABBIT_MANYLINUX_TAG`` or ``AUDITWHEEL_PLAT`` is set (e.g.
+    ``manylinux_2_28_x86_64`` in CI), that tag is used and the staged
+    ELF binaries are audited to ensure their required ``GLIBC_*``
+    symbols do not exceed it (and ``GLIBCXX_*`` does not exceed
+    ``RABBIT_MAX_GLIBCXX`` when set). Otherwise, the tag is derived from
+    the staged binaries' actual maximum ``GLIBC_*`` symbol version
+    (floor ``2_28``) so local builds on newer hosts never publish a
+    misleading compatibility claim.
+    """
+    bin_path = repo_dir / "src" / "rabbit" / "bin" / "rabbit"
+    lib_dir = repo_dir / "src" / "rabbit" / "lib"
+    elf_paths = [bin_path]
+    if lib_dir.is_dir():
+        elf_paths.extend(sorted(lib_dir.glob("*.so*")))
+    max_versions = detect_elf_max_symbol_versions(elf_paths)
+
+    explicit_tag = (
+        os.environ.get("RABBIT_MANYLINUX_TAG", "").strip()
+        or os.environ.get("AUDITWHEEL_PLAT", "").strip()
+    )
+    if explicit_tag:
+        tag_glibc = _parse_manylinux_glibc(explicit_tag)
+        actual_glibc = max_versions.get("GLIBC")
+        if tag_glibc and actual_glibc and actual_glibc > tag_glibc:
+            actual_str = ".".join(str(x) for x in actual_glibc)
+            limit_str = ".".join(str(x) for x in tag_glibc)
+            raise RuntimeError(
+                f"Staged ELF binaries require GLIBC_{actual_str}, which "
+                f"exceeds target platform tag {explicit_tag} "
+                f"(GLIBC_{limit_str})."
+            )
+        max_glibcxx_env = os.environ.get("RABBIT_MAX_GLIBCXX", "").strip()
+        if max_glibcxx_env and "GLIBCXX" in max_versions:
+            limit_cxx = _parse_version_tuple(max_glibcxx_env)
+            actual_cxx = max_versions["GLIBCXX"]
+            if actual_cxx > limit_cxx:
+                actual_str = ".".join(str(x) for x in actual_cxx)
+                raise RuntimeError(
+                    f"Staged ELF binaries require GLIBCXX_{actual_str}, "
+                    f"which exceeds RABBIT_MAX_GLIBCXX={max_glibcxx_env}."
+                )
+        return explicit_tag
+
+    actual_glibc = max_versions.get("GLIBC")
+    if actual_glibc and len(actual_glibc) >= 2:
+        major, minor = max((2, 28), (actual_glibc[0], actual_glibc[1]))
+        return f"manylinux_{major}_{minor}_x86_64"
+    return "manylinux_2_28_x86_64"
 
 
 def build_wheel(repo_dir: Path) -> Path:
@@ -966,10 +1148,7 @@ def _build_wheel_inner(repo_dir: Path) -> Path:
             # the host ``linux_x86_64`` tag or a second manylinux baseline:
             # they make the filename misleading and can cause PyPI installers
             # to select the wheel on unsupported systems.
-            #
-            # The Linux build is produced against glibc 2.38, so publish the
-            # one corresponding PEP 600 platform tag.
-            platform_tag = "manylinux_2_38_x86_64"
+            platform_tag = resolve_linux_platform_tag(repo_dir)
             wheel_bin = shutil.which("wheel") or str(
                 repo_dir / ".venv" / "bin" / "wheel"
             )

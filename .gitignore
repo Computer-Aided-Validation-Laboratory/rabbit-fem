@@ -45,13 +45,17 @@ zig-out/
 *.e-s*
 *.csv
 !src/rabbit/sims/**/*.csv
+!test/moose_vendor/**/*.csv
 # Packaged simulation meshes ship in the wheel (hatch honors these
 # negations when selecting package files); solver outputs elsewhere
 # stay ignored.
 !src/rabbit/sims/**/*.e
+!test/moose_vendor/**/*.e
+!test/moose_vendor/**/*.e-s*
 *~
 *.msh
 !src/rabbit/sims/**/*.msh
+!test/moose_vendor/**/*.msh
 
 # Byte-compiled / optimized / DLL files
 __pycache__/

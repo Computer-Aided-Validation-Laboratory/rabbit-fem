@@ -10,10 +10,82 @@
 
 """Command-line interface wrapper for rabbit MOOSE binary."""
 
+import ctypes
 import os
 import subprocess
 import sys
 from pathlib import Path
+
+
+def _find_host_library(soname: str) -> Path | None:
+    """Locate a host shared library by SONAME via ldconfig or standard dirs."""
+    try:
+        res = subprocess.run(
+            ["ldconfig", "-p"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if res.returncode == 0:
+            for line in res.stdout.splitlines():
+                if soname in line and "=>" in line:
+                    cand = Path(line.split("=>", 1)[1].strip())
+                    if cand.is_file():
+                        return cand
+    except OSError:
+        pass
+
+    for lib_dir in (
+        "/usr/lib/x86_64-linux-gnu",
+        "/usr/lib/aarch64-linux-gnu",
+        "/usr/lib64/mpich/lib",
+        "/usr/lib64",
+    ):
+        cand = Path(lib_dir) / soname
+        if cand.is_file():
+            return cand
+    return None
+
+
+def _ensure_mpich_fortran_compat(binary_path: Path) -> None:
+    """Bridge RHEL/Debian MPICH Fortran SONAME split (libmpifort/libmpichfort).
+
+    RHEL/AlmaLinux (manylinux_2_28) ships libmpifort.so.12 whereas
+    Debian/Ubuntu (libmpich12) ships libmpichfort.so.12 for the same ABI.
+    PETSc/MUMPS genuinely calls Fortran MPI symbols, and libmpifort cannot
+    be bundled across MPICH versions. When running an AlmaLinux-built MPICH
+    wheel on Debian/Ubuntu, symlink rabbit/lib/libmpifort.so.12 to the
+    host's libmpichfort.so.12 so the wheel uses the matching host runtime.
+    """
+    if not sys.platform.startswith("linux") or not is_mpi_binary():
+        return
+    lib_dir = binary_path.parent.parent / "lib"
+    if not lib_dir.is_dir():
+        return
+    link_path = lib_dir / "libmpifort.so.12"
+    if link_path.exists():
+        return
+    try:
+        if b"libmpifort.so.12" not in binary_path.read_bytes():
+            return
+    except OSError:
+        return
+    if _find_host_library("libmpifort.so.12") is not None:
+        return
+    try:
+        ctypes.CDLL("libmpifort.so.12")
+        return
+    except OSError:
+        pass
+    host_lib = _find_host_library("libmpichfort.so.12")
+    if host_lib is None:
+        return
+    try:
+        if link_path.is_symlink():
+            link_path.unlink()
+        link_path.symlink_to(host_lib)
+    except OSError:
+        pass
 
 
 def get_binary_path() -> Path:
@@ -30,6 +102,7 @@ def get_binary_path() -> Path:
     ]
     for candidate in candidates:
         if candidate.is_file() and os.access(candidate, os.X_OK):
+            _ensure_mpich_fortran_compat(candidate)
             return candidate
     raise FileNotFoundError(
         "Rabbit executable not found. Please ensure rabbit-fem is built "

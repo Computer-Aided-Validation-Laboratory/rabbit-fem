@@ -19,7 +19,12 @@ jobs:
   build-linux:
     name: "Linux: Build and Verify Wheel"
     runs-on: ubuntu-24.04
+    container:
+      image: quay.io/pypa/manylinux_2_28_x86_64
     timeout-minutes: 360
+    env:
+      RABBIT_MANYLINUX_TAG: "manylinux_2_28_x86_64"
+      RABBIT_MAX_GLIBCXX: "3.4.25"
 
     steps:
       - name: "Linux: Checkout repository"
@@ -30,16 +35,14 @@ jobs:
 
       - name: "Linux: Install system packages"
         run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            build-essential \
-            gfortran \
-            libopenmpi-dev \
-            openmpi-bin \
-            patchelf \
-            libtirpc-dev \
-            libomp-dev \
-            libglu1-mesa
+          dnf install -y \
+            libtirpc-devel \
+            m4 \
+            mesa-libGLU \
+            libXcursor \
+            libXft \
+            libXinerama \
+            zlib-devel
 
       - name: "Linux: Set up uv"
         uses: astral-sh/setup-uv@v5
@@ -52,6 +55,7 @@ jobs:
           uv python install 3.13
           uv venv .venv
           echo "$GITHUB_WORKSPACE/.venv/bin" >> $GITHUB_PATH
+          echo "/opt/python/cp313-cp313/bin" >> $GITHUB_PATH
 
       - name: "Linux: Install Python build tools"
         run: |
@@ -70,7 +74,7 @@ jobs:
             src/rabbit/bin
             src/rabbit/lib
             src/rabbit/share
-          key: rabbit-fem-wheel-Linux-serial-${{ hashFiles('src/**', 'include/**', 'Makefile', 'pyproject.toml', 'moose_version.txt', 'moose_deps.txt', 'scripts/build/**', 'build_rabbit.py') }}
+          key: rabbit-fem-wheel-Linux-manylinux228-serial-${{ hashFiles('src/**', 'include/**', 'Makefile', 'pyproject.toml', 'moose_version.txt', 'moose_deps.txt', 'scripts/build/**', 'build_rabbit.py') }}
 
       # --- Stage 1: PETSc Dependency ---
       # NOTE: dependency caches use exact keys with no restore-keys prefix
@@ -86,7 +90,7 @@ jobs:
         id: petsc-cache
         with:
           path: moose/petsc
-          key: linux-serial-petsc-${{ hashFiles('moose_version.txt', 'moose_deps.txt', 'scripts/build/linux.py', 'scripts/build/common.py') }}
+          key: linux-manylinux228-serial-petsc-${{ hashFiles('moose_version.txt', 'moose_deps.txt', 'scripts/build/linux.py', 'scripts/build/common.py') }}
 
       # --- Stage 2: libMesh Dependency ---
       - name: "Linux: Restore libMesh cache"
@@ -95,7 +99,7 @@ jobs:
         id: libmesh-cache
         with:
           path: moose/libmesh/installed
-          key: linux-serial-libmesh-${{ hashFiles('moose_version.txt', 'moose_deps.txt', 'scripts/build/linux.py', 'scripts/build/common.py') }}
+          key: linux-manylinux228-serial-libmesh-${{ hashFiles('moose_version.txt', 'moose_deps.txt', 'scripts/build/linux.py', 'scripts/build/common.py') }}
 
       # --- Stage 3: WASP and HIT Dependency ---
       - name: "Linux: Restore WASP cache"
@@ -106,7 +110,7 @@ jobs:
           path: |
             moose/framework/contrib/wasp/install
             moose/framework/contrib/hit
-          key: linux-serial-wasp-${{ hashFiles('moose_version.txt', 'moose_deps.txt', 'scripts/build/linux.py', 'scripts/build/common.py') }}
+          key: linux-manylinux228-serial-wasp-${{ hashFiles('moose_version.txt', 'moose_deps.txt', 'scripts/build/linux.py', 'scripts/build/common.py') }}
 
       # --- Stage 4: MOOSE Framework Configuration ---
       - name: "Linux: Restore MOOSE Config cache"
@@ -115,7 +119,7 @@ jobs:
         id: mooseconfig-cache
         with:
           path: moose/framework/include/base/MooseConfig.h
-          key: linux-serial-mooseconfig-${{ hashFiles('moose_version.txt', 'moose_deps.txt', 'scripts/build/linux.py', 'scripts/build/common.py') }}
+          key: linux-manylinux228-serial-mooseconfig-${{ hashFiles('moose_version.txt', 'moose_deps.txt', 'scripts/build/linux.py', 'scripts/build/common.py') }}
 
       - name: "Linux: Build MOOSE dependencies"
         if: steps.wheel-cache.outputs.cache-hit != 'true'
@@ -141,7 +145,14 @@ jobs:
   build-mpi:
     name: "MPI: Build and Verify Wheel"
     runs-on: ubuntu-24.04
+    container:
+      image: quay.io/pypa/manylinux_2_28_x86_64
     timeout-minutes: 360
+    env:
+      RABBIT_MANYLINUX_TAG: "manylinux_2_28_x86_64"
+      RABBIT_MAX_GLIBCXX: "3.4.25"
+      OMPI_ALLOW_RUN_AS_ROOT: "1"
+      OMPI_ALLOW_RUN_AS_ROOT_CONFIRM: "1"
 
     steps:
       - name: "MPI: Checkout repository"
@@ -152,16 +163,19 @@ jobs:
 
       - name: "MPI: Install system packages"
         run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            build-essential \
-            gfortran \
-            libopenmpi-dev \
-            openmpi-bin \
-            patchelf \
-            libtirpc-dev \
-            libomp-dev \
-            libglu1-mesa
+          dnf install -y \
+            openmpi-devel \
+            libtirpc-devel \
+            m4 \
+            flex \
+            bison \
+            mesa-libGLU \
+            libXcursor \
+            libXft \
+            libXinerama \
+            zlib-devel
+          echo "/usr/lib64/openmpi/bin" >> "$GITHUB_PATH"
+          echo "LD_LIBRARY_PATH=/usr/lib64/openmpi/lib:${LD_LIBRARY_PATH:-}" >> "$GITHUB_ENV"
 
       - name: "MPI: Set up uv"
         uses: astral-sh/setup-uv@v5
@@ -174,6 +188,7 @@ jobs:
           uv python install 3.13
           uv venv .venv
           echo "$GITHUB_WORKSPACE/.venv/bin" >> $GITHUB_PATH
+          echo "/opt/python/cp313-cp313/bin" >> $GITHUB_PATH
 
       - name: "MPI: Install Python build tools"
         run: |
@@ -190,7 +205,7 @@ jobs:
             src/rabbit/bin
             src/rabbit/lib
             src/rabbit/share
-          key: rabbit-fem-wheel-Linux-mpi-${{ hashFiles('src/**', 'include/**', 'Makefile', 'pyproject.toml', 'moose_version.txt', 'moose_deps.txt', 'scripts/build/**', 'build_rabbit.py') }}
+          key: rabbit-fem-wheel-Linux-manylinux228-mpi-${{ hashFiles('src/**', 'include/**', 'Makefile', 'pyproject.toml', 'moose_version.txt', 'moose_deps.txt', 'scripts/build/**', 'build_rabbit.py') }}
 
       # NOTE: dependency caches use exact keys with no restore-keys prefix
       # fallback. A key miss means the recipe changed, so any older tree
@@ -205,7 +220,7 @@ jobs:
         id: petsc-cache
         with:
           path: moose/petsc
-          key: linux-mpi-petsc-${{ hashFiles('moose_version.txt', 'moose_deps.txt', 'scripts/build/linux.py', 'scripts/build/common.py') }}
+          key: linux-manylinux228-mpi-petsc-${{ hashFiles('moose_version.txt', 'moose_deps.txt', 'scripts/build/linux.py', 'scripts/build/common.py') }}
 
       - name: "MPI: Restore libMesh cache"
         if: steps.wheel-cache.outputs.cache-hit != 'true'
@@ -213,7 +228,7 @@ jobs:
         id: libmesh-cache
         with:
           path: moose/libmesh/installed
-          key: linux-mpi-libmesh-${{ hashFiles('moose_version.txt', 'moose_deps.txt', 'scripts/build/linux.py', 'scripts/build/common.py') }}
+          key: linux-manylinux228-mpi-libmesh-${{ hashFiles('moose_version.txt', 'moose_deps.txt', 'scripts/build/linux.py', 'scripts/build/common.py') }}
 
       - name: "MPI: Restore WASP cache"
         if: steps.wheel-cache.outputs.cache-hit != 'true'
@@ -223,7 +238,7 @@ jobs:
           path: |
             moose/framework/contrib/wasp/install
             moose/framework/contrib/hit
-          key: linux-mpi-wasp-${{ hashFiles('moose_version.txt', 'moose_deps.txt', 'scripts/build/linux.py', 'scripts/build/common.py') }}
+          key: linux-manylinux228-mpi-wasp-${{ hashFiles('moose_version.txt', 'moose_deps.txt', 'scripts/build/linux.py', 'scripts/build/common.py') }}
 
       - name: "MPI: Restore MOOSE Config cache"
         if: steps.wheel-cache.outputs.cache-hit != 'true'
@@ -231,7 +246,7 @@ jobs:
         id: mooseconfig-cache
         with:
           path: moose/framework/include/base/MooseConfig.h
-          key: linux-mpi-mooseconfig-${{ hashFiles('moose_version.txt', 'moose_deps.txt', 'scripts/build/linux.py', 'scripts/build/common.py') }}
+          key: linux-manylinux228-mpi-mooseconfig-${{ hashFiles('moose_version.txt', 'moose_deps.txt', 'scripts/build/linux.py', 'scripts/build/common.py') }}
 
       - name: "MPI: Build MOOSE dependencies"
         if: steps.wheel-cache.outputs.cache-hit != 'true'
@@ -263,7 +278,13 @@ jobs:
   build-mpich:
     name: "MPICH: Build and Verify Wheel"
     runs-on: ubuntu-24.04
+    container:
+      image: quay.io/pypa/manylinux_2_28_x86_64
     timeout-minutes: 360
+    env:
+      RABBIT_MANYLINUX_TAG: "manylinux_2_28_x86_64"
+      RABBIT_MAX_GLIBCXX: "3.4.25"
+      UCX_TLS: "tcp,self,sm"
 
     steps:
       - name: "MPICH: Checkout repository"
@@ -274,16 +295,22 @@ jobs:
 
       - name: "MPICH: Install system packages"
         run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            build-essential \
-            gfortran \
-            mpich \
-            libmpich-dev \
-            patchelf \
-            libtirpc-dev \
-            libomp-dev \
-            libglu1-mesa
+          dnf install -y \
+            mpich-devel \
+            libtirpc-devel \
+            m4 \
+            flex \
+            bison \
+            mesa-libGLU \
+            libXcursor \
+            libXft \
+            libXinerama \
+            zlib-devel
+          # AlmaLinux 8's mpich-devel bakes GCC 8's redhat-annobin-cc1 spec
+          # into its wrapper scripts; gcc-toolset-14 does not ship annobin.so.
+          sed -i 's|-specs=/usr/lib/rpm/redhat/redhat-annobin-cc1||g' /usr/lib64/mpich/bin/mpi*
+          echo "/usr/lib64/mpich/bin" >> "$GITHUB_PATH"
+          echo "LD_LIBRARY_PATH=/usr/lib64/mpich/lib:${LD_LIBRARY_PATH:-}" >> "$GITHUB_ENV"
 
       - name: "MPICH: Set up uv"
         uses: astral-sh/setup-uv@v5
@@ -296,6 +323,7 @@ jobs:
           uv python install 3.13
           uv venv .venv
           echo "$GITHUB_WORKSPACE/.venv/bin" >> $GITHUB_PATH
+          echo "/opt/python/cp313-cp313/bin" >> $GITHUB_PATH
 
       - name: "MPICH: Install Python build tools"
         run: |
@@ -313,7 +341,7 @@ jobs:
             src/rabbit/bin
             src/rabbit/lib
             src/rabbit/share
-          key: rabbit-fem-wheel-Linux-mpich-${{ hashFiles('src/**', 'include/**', 'Makefile', 'pyproject.toml', 'moose_version.txt', 'moose_deps.txt', 'scripts/build/**', 'build_rabbit.py') }}
+          key: rabbit-fem-wheel-Linux-manylinux228-mpich-${{ hashFiles('src/**', 'include/**', 'Makefile', 'pyproject.toml', 'moose_version.txt', 'moose_deps.txt', 'scripts/build/**', 'build_rabbit.py') }}
 
       # NOTE: dependency caches use exact keys with no restore-keys prefix
       # fallback. A key miss means the recipe changed, so any older tree
@@ -328,7 +356,7 @@ jobs:
         id: petsc-cache
         with:
           path: moose/petsc
-          key: linux-mpich-petsc-${{ hashFiles('moose_version.txt', 'moose_deps.txt', 'scripts/build/linux.py', 'scripts/build/common.py') }}
+          key: linux-manylinux228-mpich-petsc-${{ hashFiles('moose_version.txt', 'moose_deps.txt', 'scripts/build/linux.py', 'scripts/build/common.py') }}
 
       - name: "MPICH: Restore libMesh cache"
         if: steps.wheel-cache.outputs.cache-hit != 'true'
@@ -336,7 +364,7 @@ jobs:
         id: libmesh-cache
         with:
           path: moose/libmesh/installed
-          key: linux-mpich-libmesh-${{ hashFiles('moose_version.txt', 'moose_deps.txt', 'scripts/build/linux.py', 'scripts/build/common.py') }}
+          key: linux-manylinux228-mpich-libmesh-${{ hashFiles('moose_version.txt', 'moose_deps.txt', 'scripts/build/linux.py', 'scripts/build/common.py') }}
 
       - name: "MPICH: Restore Conduit cache"
         if: steps.wheel-cache.outputs.cache-hit != 'true'
@@ -344,7 +372,7 @@ jobs:
         id: conduit-cache
         with:
           path: moose/framework/contrib/conduit/installed
-          key: linux-mpich-conduit-${{ hashFiles('moose_version.txt', 'moose_deps.txt', 'scripts/build/linux.py', 'scripts/build/common.py') }}
+          key: linux-manylinux228-mpich-conduit-${{ hashFiles('moose_version.txt', 'moose_deps.txt', 'scripts/build/linux.py', 'scripts/build/common.py') }}
 
       - name: "MPICH: Restore WASP cache"
         if: steps.wheel-cache.outputs.cache-hit != 'true'
@@ -354,7 +382,7 @@ jobs:
           path: |
             moose/framework/contrib/wasp/install
             moose/framework/contrib/hit
-          key: linux-mpich-wasp-${{ hashFiles('moose_version.txt', 'moose_deps.txt', 'scripts/build/linux.py', 'scripts/build/common.py') }}
+          key: linux-manylinux228-mpich-wasp-${{ hashFiles('moose_version.txt', 'moose_deps.txt', 'scripts/build/linux.py', 'scripts/build/common.py') }}
 
       - name: "MPICH: Restore MFEM cache"
         if: steps.wheel-cache.outputs.cache-hit != 'true'
@@ -362,7 +390,7 @@ jobs:
         id: mfem-cache
         with:
           path: moose/framework/contrib/mfem/installed
-          key: linux-mpich-mfem-${{ hashFiles('moose_version.txt', 'moose_deps.txt', 'scripts/build/linux.py', 'scripts/build/common.py') }}
+          key: linux-manylinux228-mpich-mfem-${{ hashFiles('moose_version.txt', 'moose_deps.txt', 'scripts/build/linux.py', 'scripts/build/common.py') }}
 
       - name: "MPICH: Restore MOOSE Config cache"
         if: steps.wheel-cache.outputs.cache-hit != 'true'
@@ -374,7 +402,7 @@ jobs:
           path: |
             moose/framework/include/base/MooseConfig.h
             moose/conf_vars.mk
-          key: linux-mpich-mooseconfig-${{ hashFiles('moose_version.txt', 'moose_deps.txt', 'scripts/build/linux.py', 'scripts/build/common.py') }}
+          key: linux-manylinux228-mpich-mooseconfig-${{ hashFiles('moose_version.txt', 'moose_deps.txt', 'scripts/build/linux.py', 'scripts/build/common.py') }}
 
       - name: "MPICH: Build MOOSE dependencies"
         if: steps.wheel-cache.outputs.cache-hit != 'true'

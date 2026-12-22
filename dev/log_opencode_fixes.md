@@ -1,5 +1,43 @@
 # OpenCode CI Fixes Log
 
+## 2026-12-21 — Linux MPICH cross-distro SONAME split (`libmpicxx.so.12` / `libmpifort.so.12` missing on Ubuntu)
+
+- **Root cause**: In CI run `50633483303` (`MPICH/MFEM, Linux: Build Wheel and Test`), the clean-machine Ubuntu 24.04 smoke test failed with `Wheel is missing shared libraries: libmpifort.so.12 => not found` and `libmpicxx.so.12 => not found`. The wheel is built in `manylinux_2_28_x86_64` (AlmaLinux 8) where MPICH's SONAMEs are `libmpi.so.12`, `libmpicxx.so.12`, and `libmpifort.so.12`, whereas Debian/Ubuntu's `libmpich12` provides `libmpi.so.12`, `libmpichcxx.so.12`, and `libmpichfort.so.12`. Symbol inspection (`nm -D`) proved that: (1) `libmpicxx.so.12` has **0** used symbols across the entire wheel (only linked unconditionally by AlmaLinux's `mpicxx` wrapper), and (2) `libmpifort.so.12` is genuinely used by `libpetsc.so.3.25` (40 Fortran MPI symbols from MUMPS/PETSc) and `libstrumpack.so.8.0` (1 symbol), and cannot be bundled across MPICH versions (as seen in run `50535533137`).
+- **Why the fix addresses the root cause**:
+  - In `scripts/build/common.py`, added `_remove_unused_mpich_cxx_needed()` and called it during Linux MPICH `stage_artifacts()` to drop unused `libmpicxx.so*` / `libmpichcxx.so*` `DT_NEEDED` entries via `patchelf --remove-needed`.
+  - In `src/rabbit/cli.py`, added `_ensure_mpich_fortran_compat()` called from `get_binary_path()`: on Linux MPI wheels referencing `libmpifort.so.12`, if the host dynamic linker cannot load `libmpifort.so.12` directly (RHEL/Fedora/HPC/Conda) but provides `libmpichfort.so.12` (Debian/Ubuntu), it symlinks `rabbit/lib/libmpifort.so.12` to the host's `libmpichfort.so.12` so the wheel resolves against the matching host MPICH runtime.
+- **Platform-specific considerations**: Scoped strictly to Linux MPICH (`sys.platform.startswith("linux")` and `libmpifort.so.12` presence). OpenMPI, serial, macOS, and Windows wheels are untouched.
+- **Files changed**: `scripts/build/common.py`, `src/rabbit/cli.py`, `test/test_build_env.py`, `dev/log_opencode_fixes.md`.
+- **How the fix can be verified**: `.venv/bin/pytest test/test_build_env.py test/test_staging.py test/test_variant.py` passes (including `test_remove_unused_mpich_cxx_needed` and `test_ensure_mpich_fortran_compat_bridges_debian_soname`); CI MPICH clean-machine smoke test on Ubuntu 24.04 will pass `ldd` and all solves.
+- **Remaining uncertainty**: On read-only site-packages installs on Debian/Ubuntu (where `rabbit/lib` is not writable), the symlink creation is skipped gracefully; users in that rare case can still run via `LD_PRELOAD` or a writable venv.
+
+## 2026-12-20 — Linux MPICH smoke test `undefined symbol: MPIX_Delete_error_code` in bundled `libmpifort.so.12`
+
+- **Root cause**: In CI run `50535533137` (`MPICH/MFEM, Linux: Build Wheel and Test`), the build and test suite passed, but the clean-machine Ubuntu 24.04 smoke test failed with `symbol lookup error: .../rabbit/lib/libmpifort.so.12: undefined symbol: MPIX_Delete_error_code`. In `scripts/build/common.py:find_needed_libraries()`, `system_prefixes` excluded `libmpi.so`, `libmpi_`, and `libmpich` so the wheel links the host MPI runtime, but omitted MPICH's Fortran/C++ runtime sonames (`libmpifort.so`, `libmpicxx.so`). As a result, AlmaLinux 8's older MPICH 3.x `libmpifort.so.12` was bundled into `rabbit/lib/` and loaded against Ubuntu 24.04's MPICH 4.2.0 `libmpi.so.12`.
+- **Why the fix addresses the root cause**: Added `"libmpifort.so"` and `"libmpicxx.so"` to `system_prefixes` in `scripts/build/common.py` so all MPICH runtime libraries remain external and resolve consistently from the host MPI installation.
+- **Platform-specific considerations**: Linux ELF bundling (`find_needed_libraries()`).
+- **Files changed**: `scripts/build/common.py`, `dev/log_opencode_fixes.md`.
+- **How the fix can be verified**: `uv run pytest test/test_build_env.py` passes; CI MPICH clean-machine smoke test on Ubuntu 24.04 will load host `libmpifort.so.12` matching host `libmpi.so.12`.
+- **Remaining uncertainty**: None.
+
+## 2026-12-19 — Linux MPICH OOM kill (`exit code 137`) during MOOSE unity compile
+
+- **Root cause**: In CI run `50454477812` (`MPICH/MFEM, Linux: Build Wheel and Test`), all 6 dependency caches built and saved cleanly, but `MPICH: Build Rabbit, stage artifacts, and build wheel` was killed with `exit code 137` (`The runner has received a shutdown signal`) while compiling MOOSE's 4 largest unity files concurrently (`meshgenerators_Unity.C`, `userobjects_Unity.C`, `outputs_Unity.C`, `utils_Unity.C`). `scripts/build/common.py:build_rabbit_binary()` defaulted `make -j` to `os.cpu_count()` (`4` on `ubuntu-24.04`), and 4 concurrent GCC 14 `-O3` unity compiles with MFEM/PETSc/libMesh headers exceeded the runner's 16 GiB RAM.
+- **Why the fix addresses the root cause**: Added `_default_build_jobs()` in `scripts/build/common.py` and used it in `build_rabbit_binary()`. When `MOOSE_JOBS` is not explicitly set, it caps default parallelism to `min(cpu_count, max(1, int(ram_gib // 6)))` using POSIX `os.sysconf`, so 16 GiB machines (including GitHub-hosted Linux runners) default to `-j2` while larger machines still scale with RAM and CPU count. Explicit `MOOSE_JOBS` overrides continue to work unchanged.
+- **Platform-specific considerations**: Uses `os.sysconf("SC_PHYS_PAGES")` / `os.sysconf("SC_PAGE_SIZE")` with a fallback to `os.cpu_count()` on platforms without `sysconf` (e.g. Windows).
+- **Files changed**: `scripts/build/common.py`, `test/test_build_env.py`, `dev/log_opencode_fixes.md`.
+- **How the fix can be verified**: Added `test_default_build_jobs_caps_by_ram_and_respects_override` in `test/test_build_env.py`; `uv run pytest test/test_build_env.py` passes.
+- **Remaining uncertainty**: None.
+
+## 2026-12-19 — Linux MPICH cold build disk exhaustion (`runner lost communication`)
+
+- **Root cause**: In CI run `50385864671` (`MPICH/MFEM, Linux: Build Wheel and Test`), PETSc, libMesh, Conduit, WASP, and MFEM all missed cache and built from scratch in a single container job. None of the Linux dependency build helpers in `scripts/build/linux.py` removed their intermediate build trees (`moose/petsc/arch-moose/externalpackages`, `moose/petsc/arch-moose/obj`, `moose/libmesh/build`, `moose/framework/contrib/conduit/build`, `moose/framework/contrib/wasp/build`, `moose/framework/contrib/mfem/build-opt`) after installing. Leaving ~2.7+ GB of intermediate build objects on disk (plus bloating the PETSc cache archive by ~2.2 GB) exhausted the GitHub-hosted runner's root disk ~3.5 minutes into `MPICH: Build Rabbit, stage artifacts, and build wheel`, causing the runner agent to crash (`The hosted runner lost communication with the server`). By contrast, the OpenMPI Linux run (`50385864676`) hit all dependency caches so none of those intermediate directories were present.
+- **Why the fix addresses the root cause**: Added `_cleanup_build_dirs()` in `scripts/build/linux.py` and invoked it immediately after each dependency build (`build_petsc`, `build_libmesh`, `build_conduit`, `build_wasp`, `build_mfem`) succeeds. This reclaims ~2.7 GB of disk space before MOOSE/Rabbit compilation begins and shrinks the cached `moose/petsc` tree by ~2.2 GB. Because cleanup only runs after `subprocess.run(..., check=True)` succeeds, failed builds still retain their build directories for diagnostics (such as `moose/framework/contrib/mfem/build-opt`).
+- **Platform-specific considerations**: Linux-only (`scripts/build/linux.py`); applies equally to serial, OpenMPI, and MPICH Linux builds, both locally and in CI.
+- **Files changed**: `scripts/build/linux.py`, `dev/log_opencode_fixes.md`.
+- **How the fix can be verified**: Verified `scripts/build/linux.py` syntax and line-length formatting; confirmed `moose/petsc/arch-moose/lib/petsc/conf/` does not reference `externalpackages` or `arch-moose/obj` at runtime/link time; CI cold MPICH build will now reclaim intermediate build trees before compiling MOOSE/Rabbit.
+- **Remaining uncertainty**: None for disk bloat from intermediate dependency builds; if the runner still hits memory pressure during parallel MOOSE compilation, `MOOSE_JOBS` can be tuned separately.
+
 ## 2026-10-31 — Windows SMP Threading Support and Windows MPI Proof Deck (PR #15)
 
 ### 1. Windows MPI multi-rank proof missing `mpi=True`

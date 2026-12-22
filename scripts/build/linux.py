@@ -161,23 +161,42 @@ def check_xdr_headers(zigcc_path: Path) -> None:
 
 
 def setup_linux_toolchain(repo_dir: Path) -> tuple[Path, Path]:
-    """Create wrapper scripts for zig cc / clang toolchain on Linux."""
+    """Create wrapper scripts for gcc / clang / zig cc toolchain on Linux."""
     wrapper_dir = repo_dir / ".zig_wrappers"
     wrapper_dir.mkdir(parents=True, exist_ok=True)
 
     zigcc_path = wrapper_dir / "zigcc"
     zigcxx_path = wrapper_dir / "zigcxx"
 
-    clang_candidates = (
-        [shutil.which("clang")] if shutil.which("clang") else []
-    ) + sorted(glob.glob("/opt/rocm-*/lib/llvm/bin/clang"))
-    clangxx_candidates = (
-        [shutil.which("clang++")] if shutil.which("clang++") else []
-    ) + sorted(glob.glob("/opt/rocm-*/lib/llvm/bin/clang++"))
+    explicit_cc = os.environ.get("RABBIT_CC", "").strip()
+    explicit_cxx = os.environ.get("RABBIT_CXX", "").strip()
+    in_manylinux = bool(os.environ.get("AUDITWHEEL_PLAT", "").strip())
 
-    if clang_candidates and clangxx_candidates:
-        c_compiler = clang_candidates[0]
-        cxx_compiler = clangxx_candidates[0]
+    c_compiler: str | None = None
+    cxx_compiler: str | None = None
+
+    if explicit_cc and explicit_cxx:
+        c_compiler = shutil.which(explicit_cc) or explicit_cc
+        cxx_compiler = shutil.which(explicit_cxx) or explicit_cxx
+    elif in_manylinux:
+        gcc_bin = shutil.which("gcc")
+        gxx_bin = shutil.which("g++")
+        if gcc_bin and gxx_bin:
+            c_compiler = gcc_bin
+            cxx_compiler = gxx_bin
+
+    if not (c_compiler and cxx_compiler):
+        clang_candidates = (
+            [shutil.which("clang")] if shutil.which("clang") else []
+        ) + sorted(glob.glob("/opt/rocm-*/lib/llvm/bin/clang"))
+        clangxx_candidates = (
+            [shutil.which("clang++")] if shutil.which("clang++") else []
+        ) + sorted(glob.glob("/opt/rocm-*/lib/llvm/bin/clang++"))
+        if clang_candidates and clangxx_candidates:
+            c_compiler = clang_candidates[0]
+            cxx_compiler = clangxx_candidates[0]
+
+    if c_compiler and cxx_compiler:
         cc_template = (
             "#!/bin/bash\n"
             f"exec {c_compiler} \"$@\"\n"
@@ -300,16 +319,37 @@ def get_linux_tool_env(
         # threading intact, so --n-threads keeps working.
         tool_env["CC"] = str(zigcc_path)
         tool_env["CXX"] = str(zigcxx_path)
-    tool_env["CMAKE_LIBRARY_PATH"] = "/usr/lib/x86_64-linux-gnu"
+    sys_lib_dirs = [
+        d
+        for d in ("/usr/lib/x86_64-linux-gnu", "/usr/lib64")
+        if Path(d).is_dir()
+    ]
+    if not sys_lib_dirs:
+        sys_lib_dirs = ["/usr/lib/x86_64-linux-gnu"]
+    sys_lib_prefix = ":".join(sys_lib_dirs)
+    tool_env["CMAKE_LIBRARY_PATH"] = sys_lib_prefix
     tool_env["CMAKE_PREFIX_PATH"] = (
-        "/usr/lib/x86_64-linux-gnu:"
-        + os.environ.get("CMAKE_PREFIX_PATH", "")
+        f"{sys_lib_prefix}:" + os.environ.get("CMAKE_PREFIX_PATH", "")
     )
     tool_env["LIBRARY_PATH"] = (
-        "/usr/lib/x86_64-linux-gnu:"
-        + os.environ.get("LIBRARY_PATH", "")
+        f"{sys_lib_prefix}:" + os.environ.get("LIBRARY_PATH", "")
     )
     return tool_env
+
+
+def _cleanup_build_dirs(paths: list[Path]) -> None:
+    """Remove intermediate build directories after a successful install.
+
+    On constrained disks (e.g. cold CI builds that compile PETSc,
+    libMesh, Conduit, WASP, MFEM, and MOOSE in one pass), leaving
+    multi-gigabyte build trees behind exhausts root disk space and
+    bloats dependency caches. Only called after a build succeeds, so
+    failed builds retain their build tree for diagnostics.
+    """
+    for path in paths:
+        if path.is_dir():
+            print(f"--> Cleaning intermediate build dir: {path}")
+            shutil.rmtree(path)
 
 
 def build_petsc(
@@ -363,6 +403,12 @@ def build_petsc(
             _build_petsc_serial(
                 moose_dir, zigcc_path, zigcxx_path, petsc_env
             )
+        _cleanup_build_dirs(
+            [
+                moose_dir / "petsc" / "arch-moose" / "externalpackages",
+                moose_dir / "petsc" / "arch-moose" / "obj",
+            ]
+        )
     else:
         print("[OK] PETSc already built.")
 
@@ -459,6 +505,7 @@ def build_libmesh(
             env=libmesh_env,
             check=True,
         )
+        _cleanup_build_dirs([moose_dir / "libmesh" / "build"])
     else:
         print("[OK] libMesh already built.")
 
@@ -481,6 +528,9 @@ def build_wasp(
             cwd=str(moose_dir),
             env=tool_env,
             check=True,
+        )
+        _cleanup_build_dirs(
+            [moose_dir / "framework" / "contrib" / "wasp" / "build"]
         )
     else:
         print("[OK] WASP parser already built.")
@@ -506,6 +556,9 @@ def build_conduit(
             cwd=str(moose_dir),
             env=tool_env,
             check=True,
+        )
+        _cleanup_build_dirs(
+            [moose_dir / "framework" / "contrib" / "conduit" / "build"]
         )
     else:
         print("[OK] Conduit already built.")
@@ -553,6 +606,9 @@ def build_mfem(
         cwd=str(moose_dir),
         env=tool_env,
         check=True,
+    )
+    _cleanup_build_dirs(
+        [moose_dir / "framework" / "contrib" / "mfem" / "build-opt"]
     )
 
 

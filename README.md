@@ -253,7 +253,7 @@ flowchart TD
 
 | OS | Build driver | Output wheel |
 |---|---|---|
-| Linux x86_64 | `build_rabbit.py` | `manylinux_2_38_x86_64` |
+| Linux x86_64 | `build_rabbit.py` | `manylinux_2_28_x86_64` |
 | Windows x86_64 | `install_dependencies_windows.ps1` + `build_rabbit.py --wheel-only` | `win_amd64` |
 | macOS arm64 / x86_64 | `build_rabbit.py` | `macosx_14_0_arm64` / `macosx_13_0_x86_64` |
 
