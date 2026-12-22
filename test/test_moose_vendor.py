@@ -125,6 +125,10 @@ def test_moose_vendor_gold(case: dict, tmp_path: Path) -> None:
         pytest.skip("MFEM backend not compiled into this binary.")
     if case.get("mpi_only") and not is_mpi_binary():
         pytest.skip("Test requires MPI/Hypre/MUMPS (skipped on serial build).")
+    if case.get("windows_unsupported") and sys.platform == "win32":
+        pytest.skip(
+            "Unsupported on Windows (requires SuperLU_DIST/MUMPS)."
+        )
     if case.get("windows_skip") and sys.platform == "win32":
         pytest.skip(
             "Known Windows failure (see log/windows_known_test_fails.md)."

@@ -1,12 +1,18 @@
 # Windows Known Vendored MOOSE Test Failures
 
-This log tracks the vendored upstream MOOSE tests in `test/moose_vendor/` that
-currently fail on Windows (`win32`) in CI (observed in run `50890150609`, job
-`157084010640`), while passing on Linux (serial, OpenMPI, MPICH) and macOS.
+This log tracks **true failures** in the vendored upstream MOOSE tests on
+Windows (`win32`) in CI (observed in runs `50890150609` and `50995079285`),
+while passing on Linux (serial, OpenMPI, MPICH) and macOS.
 
-These 16 tests are marked `"windows_skip": true` in
+These 17 true failures are marked `"windows_skip": true` in
 `test/moose_vendor/manifest.json` so they continue to run on Linux and macOS
 while keeping Windows CI green.
+
+> **Note on unsupported features (separate from failures):** 30 additional
+> vendored tests require `superlu_dist`, `mumps`, `parmetis`, or `ptscotch`
+> (which are not compiled into Windows PETSc because Windows has no Fortran
+> toolchain). Those are marked separately as `"windows_unsupported": true` in
+> `manifest.json`, not as failures.
 
 ## Summary
 
@@ -74,13 +80,16 @@ while keeping Windows CI green.
   Likely fails MOOSE's `DataFileUtils` path resolution on Windows (`\` vs `/`
   or staged `share/solid_mechanics/data` lookup).
 
-### 5. Block Orientation & Multiple Thermal Eigenstrains (2 cases)
+### 5. Block Orientation, Thermal Eigenstrains & Heat Transfer Restart (3 cases)
 - `solid_mechanics/block_orientation::block_orient_misorient`
   - Input: `block_orientation_calculation.i`
   - CLI args: `UserObjects/block_orientation/type=ComputeBlockOrientationByMisorientation Outputs/file_base=block_orientation_calculation_by_misorientation_out`
 - `solid_mechanics/thermal_expansion::multiple_thermal_eigenstrains`
   - Input: `multiple_thermal_eigenstrains.i`
-- **Notes:** Abort with `0xC0000409` on Windows.
+- `heat_transfer/physics/restart::user_ics`
+  - Input: `test_fv.i`
+  - CLI args: `Physics/HeatConduction/FiniteVolume/h1/initial_temperature=100 Outputs/file_base=user_ics`
+- **Notes:** Abort on Windows (`0xC0000409` serial / `0xC00000FF` MPI).
 
 ## How to Re-enable
 
