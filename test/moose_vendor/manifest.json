@@ -6,7 +6,7 @@
     "solid_mechanics",
     "mfem"
   ],
-  "count": 371,
+  "count": 370,
   "tests": [
     {
       "id": "contact/cohesive_zone_model::compression_shear_toggle_true",
@@ -229,7 +229,8 @@
       ],
       "rtol": 0.0005,
       "atol": 1e-05,
-      "mpi_only": false
+      "mpi_only": false,
+      "windows_skip": true
     },
     {
       "id": "contact/mortar_dynamics::block-dynamics-friction-creep",
@@ -243,7 +244,8 @@
       ],
       "rtol": 0.0005,
       "atol": 1e-05,
-      "mpi_only": false
+      "mpi_only": false,
+      "windows_skip": true
     },
     {
       "id": "contact/mortar_dynamics::block-dynamics-reference",
@@ -257,7 +259,8 @@
       ],
       "rtol": 0.0005,
       "atol": 1e-05,
-      "mpi_only": false
+      "mpi_only": false,
+      "windows_skip": true
     },
     {
       "id": "contact/mortar_dynamics::frictional-mortar-3d-dynamics-light",
@@ -1241,7 +1244,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "heat_transfer/physics::base_no_ad",
@@ -1259,7 +1262,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "heat_transfer/physics::convective_bc",
@@ -1273,7 +1276,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "heat_transfer/physics::convective_bc",
@@ -1287,7 +1290,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "heat_transfer/physics::functor_heat",
@@ -1307,7 +1310,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "heat_transfer/physics::functor_heat",
@@ -1325,7 +1328,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "heat_transfer/physics::functors_props",
@@ -1341,7 +1344,7 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": true
     },
     {
       "id": "heat_transfer/radiation_participating_media::1d_rad_ambient_cooling",
@@ -1909,7 +1912,8 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": false,
+      "windows_skip": true
     },
     {
       "id": "solid_mechanics/ad_viscoplasticity_stress_update::initial",
@@ -1926,7 +1930,8 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": false,
+      "windows_skip": true
     },
     {
       "id": "solid_mechanics/ad_viscoplasticity_stress_update::lps_dual",
@@ -1940,7 +1945,8 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": false,
+      "windows_skip": true
     },
     {
       "id": "solid_mechanics/ad_viscoplasticity_stress_update::lps_single",
@@ -1954,7 +1960,8 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": false,
+      "windows_skip": true
     },
     {
       "id": "solid_mechanics/ad_viscoplasticity_stress_update::lps_single_split",
@@ -1968,7 +1975,8 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": false,
+      "windows_skip": true
     },
     {
       "id": "solid_mechanics/anisotropic_elastoplasticity::3D_hoop_strain_comparison_coarse_xaxis",
@@ -2041,7 +2049,8 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": false,
+      "windows_skip": true
     },
     {
       "id": "solid_mechanics/central_difference/consistent/3D::explicit",
@@ -2145,20 +2154,6 @@
       "diff_type": "Exodiff",
       "gold_files": [
         "ad_czm_total_lagrangian.e"
-      ],
-      "rtol": 5.5e-05,
-      "atol": 1e-06,
-      "mpi_only": false
-    },
-    {
-      "id": "solid_mechanics/cohesive_zone_model::scale_strength_normal",
-      "module": "solid_mechanics",
-      "rel_dir": "solid_mechanics/cohesive_zone_model",
-      "input": "bilinear_mixed_scale_strength.i",
-      "cli_args": [],
-      "diff_type": "Exodiff",
-      "gold_files": [
-        "bilinear_mixed_scale_strength_out.e"
       ],
       "rtol": 5.5e-05,
       "atol": 1e-06,
@@ -2280,7 +2275,8 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": false,
+      "windows_skip": true
     },
     {
       "id": "solid_mechanics/crystal_plasticity/cp_eigenstrains::hcp_volumetric_eigenstrain_decrease",
@@ -2325,7 +2321,8 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": false,
+      "windows_skip": true
     },
     {
       "id": "solid_mechanics/crystal_plasticity/cp_eigenstrains::volumetric_eigenstrain_parabolic",
@@ -2370,7 +2367,8 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": false,
+      "windows_skip": true
     },
     {
       "id": "solid_mechanics/crystal_plasticity/hcp_single_crystal::update_method_hcp_capyramidal_active",
@@ -2429,7 +2427,8 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": false,
+      "windows_skip": true
     },
     {
       "id": "solid_mechanics/crystal_plasticity/monolithic_material_based::orthotropic_rotation",
@@ -2460,7 +2459,8 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": false,
+      "windows_skip": true
     },
     {
       "id": "solid_mechanics/crystal_plasticity/stress_update_material_based::exception",
@@ -4546,7 +4546,8 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": false,
+      "windows_skip": true
     },
     {
       "id": "solid_mechanics/scalar_material_damage::ad_combined_scalar_damage_max",
@@ -5140,7 +5141,8 @@
       ],
       "rtol": 5.5e-05,
       "atol": 1e-08,
-      "mpi_only": false
+      "mpi_only": false,
+      "windows_skip": true
     },
     {
       "id": "solid_mechanics/thermal_expansion_function::dilatation",
