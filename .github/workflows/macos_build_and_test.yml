@@ -260,9 +260,11 @@ jobs:
   # regressions across interpreters.
   macos-compat:
     name: "macOS: Wheel compat (py ${{ matrix.python }})"
-    needs: macos-build-and-test
+    needs: [macos-build-and-test, macos-smoke]
+    if: ${{ !cancelled() && needs.macos-build-and-test.result == 'success' }}
     strategy:
       fail-fast: false
+      max-parallel: 1
       matrix:
         python: ["3.11", "3.12", "3.14"]
     uses: ./.github/workflows/smoke.yml
@@ -279,7 +281,8 @@ jobs:
   # report, so a conda-path canary matters most here.
   macos-mamba:
     name: "macOS: Mamba smoke (py 3.13)"
-    needs: macos-build-and-test
+    needs: [macos-build-and-test, macos-compat]
+    if: ${{ !cancelled() && needs.macos-build-and-test.result == 'success' }}
     runs-on: macos-15
     timeout-minutes: 30
     steps:

@@ -1298,3 +1298,36 @@ Why local passed: persistent workspace ran `-Stage all` once, patches persisted,
 - Linux `36106596972` fails independently at `stage_artifacts`: `FileNotFoundError: ... libomp.so.5` (`scripts/build/common.py`). Untouched here (OS-compartmentalised); to be handled as the next 5-min-watch item.
 - `patch -N` exit-1 lumps "already applied" with other skipped-hunk cases; sentinel check covers the critical stub, but a future patch that partially applies for other reasons would still pass tolerance and rely on build errors to surface. Acceptable for now, flagged.
 - No `pwsh` available locally to lint the `.ps1`; relied on manual escaping review + CI as verifier.
+
+---
+
+## 2026-12-23 — Serialise macOS smoke/compat CI jobs to avoid `macos-15` runner capacity timeouts
+
+### Root cause
+
+In `macOS: Build Wheel and Test` (e.g., run `51040359105` attempts 1–7 and `50361612796`), the post-build workflow fanned out 5 `macos-15` jobs simultaneously (`macos-smoke`, `macos-compat` for Python 3.11/3.12/3.14, and `macos-mamba`). Under GitHub Actions `macos-15` arm64 runner capacity constraints, jobs sat queued for 15 minutes and were cancelled before starting with:
+`The job was not acquired by Runner of type hosted even after multiple attempts`.
+`py 3.12` was not failing in Python/wheel code; it simply repeatedly hit this runner-acquisition timeout.
+
+### Why the proposed fix addresses the root cause
+
+- Chained the post-build macOS jobs (`macos-smoke` -> `macos-compat` -> `macos-mamba`) via `needs` and set `max-parallel: 1` on the `macos-compat` matrix in `.github/workflows/macos_build_and_test.yml`.
+- Added `if: ${{ !cancelled() && needs.macos-build-and-test.result == 'success' }}` to `macos-compat` and `macos-mamba` so a failure in an earlier smoke leg does not skip reporting the remaining smoke/compat legs (preserving `fail-fast: false` behaviour).
+- Ensures at most one `macos-15` runner is requested at any point during the workflow, avoiding self-inflicted runner contention while adding only ~3–4 minutes of wall time.
+
+### Platform-specific considerations
+
+- Scoped strictly to `.github/workflows/macos_build_and_test.yml`; Linux and Windows workflows are untouched.
+
+### Files changed
+
+- `.github/workflows/macos_build_and_test.yml`: serialised `macos-smoke`, `macos-compat` (`max-parallel: 1`), and `macos-mamba`.
+
+### How to verify
+
+- Validate workflow YAML syntax with `python3 -c "import yaml; yaml.safe_load(open('.github/workflows/macos_build_and_test.yml'))"`.
+- Trigger or observe the next `macOS: Build Wheel and Test` CI run and confirm only one `macos-15` test job runs at a time (`macos-smoke` -> `3.11` -> `3.12` -> `3.14` -> `macos-mamba`).
+
+### Remaining uncertainty
+
+- External GitHub-wide `macos-15` runner shortages can still cause occasional queue timeouts for a single job, though eliminating the 5-way fan-out removes self-contention.
