@@ -1331,3 +1331,35 @@ In `macOS: Build Wheel and Test` (e.g., run `51040359105` attempts 1–7 and `50
 ### Remaining uncertainty
 
 - External GitHub-wide `macos-15` runner shortages can still cause occasional queue timeouts for a single job, though eliminating the 5-way fan-out removes self-contention.
+
+---
+
+## 2026-12-30 — Consolidate macOS clean-machine verification onto a single `macos-15` runner
+
+### Root cause
+
+Even after serialising the post-build macOS jobs (`c03f803`), `macOS: Build Wheel and Test` (run `51270643148`) still requested **6 separate `macos-15` runners** in sequence (1 build + 5 verification jobs). Under GitHub Actions `macos-15` arm64 runner capacity constraints, the 4th, 5th, and 6th runner acquisitions (`py 3.12`, `py 3.14`, `macos-mamba`) each timed out at 15m01s with `The job was not acquired by Runner of type hosted even after multiple attempts`.
+
+### Why the proposed fix addresses the root cause
+
+- Replaced the 5 separate post-build jobs (`macos-smoke`, `macos-compat` x3, `macos-mamba`) with a single `macos-clean-verify` job on one `macos-15` runner.
+- Cuts total `macos-15` runner acquisitions per workflow run from **6 down to 2** (1 build runner + 1 clean-machine verification runner).
+- Installs `open-mpi` / `hdf5-mpi` and downloads the wheel artifact once, runs Mach-O diagnostics once, then loops over isolated `uv` venvs for Python `3.13`, `3.11`, `3.12`, `3.14` (smoke + 4-thread SMP + HEX8/HEX20 gold regression) followed by the `micromamba` (`python=3.13`) smoke solve.
+- Preserves the clean-machine invariant: the verification runner has no `moose/` tree and no build-only Homebrew dependencies (`gcc`, `llvm`, `libomp`, `libpng`, etc.).
+
+### Platform-specific considerations
+
+- Scoped strictly to `.github/workflows/macos_build_and_test.yml`; `smoke.yml` and all Linux/Windows workflows are untouched.
+
+### Files changed
+
+- `.github/workflows/macos_build_and_test.yml`: consolidated `macos-smoke`, `macos-compat`, and `macos-mamba` into a single `macos-clean-verify` job.
+
+### How to verify
+
+- Validate workflow YAML syntax with `python3 -c "import yaml; yaml.safe_load(open('.github/workflows/macos_build_and_test.yml'))"`.
+- Push and observe `macOS: Build Wheel and Test` in CI to confirm only 2 `macos-15` jobs run (`macos-build-and-test` followed by `macos-clean-verify`) and all Python `3.11`–`3.14` + `micromamba` checks pass.
+
+### Remaining uncertainty
+
+- External GitHub-wide `macos-15` runner shortages could still affect the 2 remaining runner acquisitions, though reducing post-build acquisitions from 5 to 1 dramatically lowers failure probability and eliminates repeated Homebrew/artifact setup overhead.

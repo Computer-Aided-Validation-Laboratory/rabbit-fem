@@ -244,70 +244,149 @@ jobs:
           printf '```text\n%s\n```\n' "$tail_content" >> comment.txt
           gh pr comment 1 -R ${{ github.repository }} --body-file comment.txt || true
 
-  macos-smoke:
-    name: "macOS: Clean-machine smoke test"
+  # Consolidated clean-machine verification on a single macos-15 runner:
+  # runs Mach-O diagnostics, clean uv venv smoke + SMP + HEX8/HEX20 gold
+  # regression across Python 3.13/3.11/3.12/3.14, and the micromamba
+  # (py 3.13) smoke solve without re-acquiring a new macos-15 runner per
+  # leg. Keeps the clean-machine invariant (no moose/ tree, no Homebrew
+  # build-only packages) while cutting macos-15 runner acquisitions from
+  # 6 down to 2.
+  macos-clean-verify:
+    name: "macOS: Clean-machine smoke, compat (3.11-3.14) & mamba"
     needs: macos-build-and-test
-    uses: ./.github/workflows/smoke.yml
-    with:
-      platform: macos
-      artifact: rabbit-fem-macos-wheel
-      runner: macos-15
-
-  # Python-version compat (macOS wheel): same shape as linux-compat.
-  # The HEX20 gold leg is the colleague's exact failing case
-  # (`rabbit cube_thermomech_HEX20.i`); the Mach-O diagnostics in
-  # smoke.yml run on every leg to catch `zsh: killed` (SIGKILL)
-  # regressions across interpreters.
-  macos-compat:
-    name: "macOS: Wheel compat (py ${{ matrix.python }})"
-    needs: [macos-build-and-test, macos-smoke]
-    if: ${{ !cancelled() && needs.macos-build-and-test.result == 'success' }}
-    strategy:
-      fail-fast: false
-      max-parallel: 1
-      matrix:
-        python: ["3.11", "3.12", "3.14"]
-    uses: ./.github/workflows/smoke.yml
-    with:
-      platform: macos
-      artifact: rabbit-fem-macos-wheel
-      runner: macos-15
-      python-version: ${{ matrix.python }}
-      run-gold: true
-
-  # Mamba smoke (macOS): same shape as linux-mamba — the exact built
-  # wheel pip-installed into a conda-managed python=3.13 env on a clean
-  # runner, solve-only. This is the affected platform from the colleague
-  # report, so a conda-path canary matters most here.
-  macos-mamba:
-    name: "macOS: Mamba smoke (py 3.13)"
-    needs: [macos-build-and-test, macos-compat]
-    if: ${{ !cancelled() && needs.macos-build-and-test.result == 'success' }}
     runs-on: macos-15
-    timeout-minutes: 30
-    steps:
-      - name: "Mamba: Set up micromamba"
-        uses: mamba-org/setup-micromamba@v2
-        with:
-          environment-name: rabbit-mamba-smoke
-          create-args: python=3.13 pip
+    timeout-minutes: 60
 
-      - name: "Mamba: Download wheel artifact"
+    steps:
+      - name: "Verify: Checkout regression tests (gold only)"
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          submodules: false
+          sparse-checkout: |
+            test
+            pyproject.toml
+
+      - name: "Verify: Set up uv"
+        uses: astral-sh/setup-uv@v5
+        with:
+          version: "latest"
+          enable-cache: true
+
+      - name: "Verify: Install Python versions (3.11-3.14)"
+        run: |
+          uv python install 3.11 3.12 3.13 3.14
+
+      - name: "Verify: Download wheel artifact"
         uses: actions/download-artifact@v4
         with:
           name: rabbit-fem-macos-wheel
           path: dist/
 
-      - name: "Mamba (macos): Install MPI runtime libraries"
+      - name: "Verify (macos): Install MPI runtime libraries"
         env:
           HOMEBREW_NO_AUTO_UPDATE: "1"
           HOMEBREW_NO_INSTALL_CLEANUP: "1"
         run: |
-          # Same Homebrew MPI runtime the uv smoke requires (wheel links
-          # it by design, like Linux's system MPI).
+          # The wheel links Homebrew open-mpi/hdf5-mpi by design (left
+          # external like Linux's system MPI), so the runtimes must be
+          # present even for serial runs.
           brew install open-mpi hdf5-mpi
 
-      - name: "Mamba (macos): Install wheel and solve"
+      - name: "Verify (macos): Mach-O diagnostics"
+        run: |
+          SMOKE_WHEEL=$(ls dist/*.whl | head -n 1)
+          echo "Wheel: $SMOKE_WHEEL"
+          uv venv /tmp/rabbit-smoke-diag --python 3.13
+          uv pip install --python /tmp/rabbit-smoke-diag/bin/python "$SMOKE_WHEEL"
+          SMOKE_BIN=$(/tmp/rabbit-smoke-diag/bin/python -c "from rabbit.cli import get_binary_path; print(get_binary_path())")
+          echo "Smoke binary: $SMOKE_BIN"
+          uname -m
+          file "$SMOKE_BIN"
+          if command -v lipo >/dev/null 2>&1; then
+            lipo -info "$SMOKE_BIN"
+          fi
+          otool -L "$SMOKE_BIN"
+          if codesign -dv "$SMOKE_BIN" 2>&1; then
+            echo "codesign: signature validates."
+          else
+            echo "NOTE: binary is unsigned or its signature does not validate (see above)."
+          fi
+          set +e
+          "$SMOKE_BIN" --version >/tmp/rabbit-diag-version.log 2>&1
+          RC=$?
+          set -e
+          cat /tmp/rabbit-diag-version.log
+          if [ $RC -eq 137 ]; then
+            echo "::error::rabbit binary SIGKILLed (exit 137, 'zsh: killed'). Suspect: invalid code signature after relinking or arm64/Intel arch mismatch. See file/lipo/codesign output above."
+            exit 1
+          fi
+          if [ $RC -ne 0 ]; then
+            echo "::error::rabbit binary --version failed with exit $RC (see log above)."
+            exit 1
+          fi
+          rm -rf /tmp/rabbit-smoke-diag
+
+      - name: "Verify (macos): Clean uv smoke, SMP & gold compat (py 3.13, 3.11, 3.12, 3.14)"
+        run: |
+          set -euo pipefail
+          for py in 3.13 3.11 3.12 3.14; do
+            echo "::group::macOS clean smoke & compat (Python $py)"
+            VENV="/tmp/rabbit-smoke-${py}"
+            RUN_DIR="/tmp/rabbit-smoke-run-${py}"
+            SMP_DIR="/tmp/rabbit-smoke-smp-run-${py}"
+            rm -rf "$VENV" "$RUN_DIR" "$SMP_DIR"
+
+            uv venv "$VENV" --python "$py"
+            uv pip install --python "$VENV/bin/python" dist/*.whl
+            if [ "$py" != "3.13" ]; then
+              uv pip install --python "$VENV/bin/python" pytest numpy netCDF4
+            fi
+
+            SMOKE_BIN=$("$VENV/bin/python" -c "from rabbit.cli import get_binary_path; print(get_binary_path())")
+            echo "Smoke binary (py $py): $SMOKE_BIN"
+            if otool -L "$SMOKE_BIN" | grep -E "/Users/|/home/|/tmp/|/opt/moose" | grep -v "^$SMOKE_BIN"; then
+              echo "::error::Wheel links hardcoded build-tree paths:"
+              otool -L "$SMOKE_BIN"
+              exit 1
+            fi
+            env -u MOOSE_DIR -u PETSC_DIR -u LIBMESH_DIR -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH "$VENV/bin/rabbit" --version
+
+            mkdir -p "$RUN_DIR"
+            (
+              cd "$RUN_DIR"
+              env -u MOOSE_DIR -u PETSC_DIR -u LIBMESH_DIR -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH "$VENV/bin/python" -c "from rabbit.sims import cube_thermomech_input_path, EElemType, run_rabbit; r = run_rabbit(cube_thermomech_input_path(EElemType.HEX8), extra_args=['Executioner/end_time=1']); assert r.returncode == 0; print('Smoke solve OK (py $py)')"
+              ls -la "$RUN_DIR"/*.e
+            )
+
+            mkdir -p "$SMP_DIR"
+            (
+              cd "$SMP_DIR"
+              RUN_LOG=$(env -u MOOSE_DIR -u PETSC_DIR -u LIBMESH_DIR -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH "$VENV/bin/python" -c "from rabbit.sims import cube_thermomech_input_path, EElemType, run_rabbit; r = run_rabbit(cube_thermomech_input_path(EElemType.HEX8), extra_args=['Executioner/end_time=1', '--n-threads=4']); assert r.returncode == 0; print(r.stdout)")
+              echo "$RUN_LOG"
+              echo "$RUN_LOG" | grep -E "Num Threads:\s+4\b" || { echo "Solve did not report 4 threads"; exit 1; }
+              ls -la "$SMP_DIR"/*.e
+              echo "SMP smoke solve OK (py $py)"
+            )
+
+            if [ "$py" != "3.13" ]; then
+              (
+                cd "$GITHUB_WORKSPACE"
+                "$VENV/bin/python" -m pytest test/test_cube_gold.py -k "HEX8 or HEX20" -v
+              )
+            fi
+
+            rm -rf "$VENV" "$RUN_DIR" "$SMP_DIR"
+            echo "::endgroup::"
+          done
+
+      - name: "Verify (mamba): Set up micromamba"
+        uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: rabbit-mamba-smoke
+          create-args: python=3.13 pip
+
+      - name: "Verify (mamba): Install wheel and solve"
         run: |
           micromamba run -n rabbit-mamba-smoke pip install dist/*.whl
           env -u MOOSE_DIR -u PETSC_DIR -u LIBMESH_DIR -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH micromamba run -n rabbit-mamba-smoke rabbit --version
